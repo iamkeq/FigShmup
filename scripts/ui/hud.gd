@@ -77,10 +77,8 @@ func _draw_frame() -> void:
 	for x: float in [0.0, 940.0]:
 		draw_rect(Rect2(x, 0, 340, 720), DeckKit.BACK)
 	# Metal rails on both sides of the playfield.
-	for x: float in [333.0, 940.0]:
-		draw_rect(Rect2(x, 0, 7, 720), Color("0c0e11"))
-		draw_rect(Rect2(x + 1, 0, 5, 720), Color("3d454e"))
-		draw_rect(Rect2(x + 2, 0, 2, 720), Color("6b747f"))
+	DeckKit.rail(self, 333.0)
+	DeckKit.rail(self, 940.0)
 
 
 ## Name plate and the round dial: hull outside, shield inside, craft in the middle.
@@ -105,9 +103,7 @@ func _draw_ship(run: RunState) -> void:
 		shield_color, Color("16212c"))
 	draw_circle(at, 76.0, Color("3b444e"), true, -1.0, true)
 	draw_circle(at, 74.5, Color("12171c"), true, -1.0, true)
-	for arm: Vector2 in [Vector2(68, 0), Vector2(0, 68)]:
-		draw_line(at - arm, at + arm, Color("25303a"), 1.0)
-	draw_arc(at, 47.0, 0, TAU, 48, Color("25303a"), 1.0, true)
+	DeckKit.crosshair(self, at, 68.0)
 	Art.unit(self, run.ship.art, run.ship.shape, run.ship.color, 52.0, at, _hurt * 0.6)
 	_readout("HULL", Rect2(34, 345, 131, 45), run.hull, run.stats.hull, hull_color)
 	_readout("SHIELD", Rect2(175, 345, 131, 45), shield, run.stats.shield, shield_color)
@@ -166,10 +162,7 @@ func _draw_sector(run: RunState) -> void:
 	var box := Rect2(RIGHT + 18, 30, 272, 106)
 	DeckKit.well(self, box)
 	var view := box.grow(-1)
-	var tex := Art.texture("backgrounds/sector_%d" % (sector + 1))
-	if tex != null:
-		var zoom := tex.get_width() / 380.0
-		draw_texture_rect_region(tex, view, Rect2(Vector2(40, 60) * zoom, view.size * zoom), Color(1, 1, 1, 0.6))
+	DeckKit.scene(self, view, sector, 0.6)
 	draw_rect(Rect2(view.position.x, 77, view.size.x, view.end.y - 77), Color(0.024, 0.035, 0.047, 0.86))
 	DeckKit.text(self, "Sector %d / %d" % [sector + 1, SectorData.ALL.size()], Vector2(RIGHT + 30, 98), 14, DeckKit.AMBER)
 	DeckKit.text(self, SectorData.ALL[sector].name, Vector2(RIGHT + 30, 122), 21, Color.WHITE, 700, 250)
@@ -246,30 +239,47 @@ func _draw_upgrade(upgrade: Dictionary, count: int, box: Rect2) -> void:
 
 
 func _draw_boss(boss: Boss) -> void:
-	var box := Rect2(362, 12, 556, 48)
-	UiKit.panel(self, box, boss.color, Color(0.03, 0.05, 0.09, 0.82), 0.3, 10.0)
-	UiKit.text(self, boss.title, Vector2(362, 31), 14, Color.WHITE, 556, HORIZONTAL_ALIGNMENT_CENTER, true)
-	UiKit.bar(self, Rect2(378, 39, 520, 11), boss.hp / boss.max_hp, Color("6fc8ff") if boss.shielded() else boss.color, 40, _boss_trail)
+	DeckKit.plate(self, Rect2(356, 8, 568, 56))
+	DeckKit.text(self, boss.title, Vector2(380, 28), 16, Color.WHITE, 700, 520, HORIZONTAL_ALIGNMENT_CENTER)
+	var slot := Rect2(380, 37, 520, 17)
+	DeckKit.gauge(self, slot, boss.hp / boss.max_hp, Color("6fc8ff") if boss.shielded() else boss.color, 40, _boss_trail)
 	# Marks where its attacks change.
 	for i in range(1, boss.phase_count()):
-		var x := 378.0 + 520.0 * i / boss.phase_count()
-		draw_line(Vector2(x, 35), Vector2(x, 54), Color.WHITE, 2.0)
+		var x := slot.position.x + slot.size.x * i / boss.phase_count()
+		draw_rect(Rect2(x - 2.5, 34, 5, 23), Color("14171a"))
+		draw_rect(Rect2(x - 1.5, 35, 3, 21), Color("d5dae0"))
 
 
+## See-through strip between two steel rails that opens like a shutter. Boss
+## warnings get hazard stripes.
 func _draw_banner() -> void:
 	var shown := World.BANNER_TIME - world.banner_time
 	var alpha := minf(1.0, minf(shown * 5.0, world.banner_time * 2.0))
 	var slide := pow(1.0 - minf(1.0, shown * 3.0), 3.0) * 160.0
 	var lines := world.banner.split("\n")
-	var tint := UiKit.DANGER if lines[0] == "WARNING" else UiKit.ACCENT
-	var height := 62.0 + (lines.size() - 1) * 34.0
-	draw_rect(Rect2(341, 258, 598, height), Color(0.02, 0.04, 0.08, 0.72 * alpha))
-	for y: float in [258.0, 258.0 + height]:
-		draw_line(Vector2(341, y), Vector2(939, y), Color(tint, 0.9 * alpha), 2.0)
+	var alarm := lines[0] == "WARNING"
+	var height := 66.0 + (lines.size() - 1) * 34.0
+	var middle := 258.0 + height * 0.5
+	var open := height * 0.5 * alpha
+	draw_rect(Rect2(340, middle - open, 600, open * 2.0), Color(0.03, 0.04, 0.05, 0.74 * alpha))
+	for y: float in [middle - open - 12.0, middle + open]:
+		draw_rect(Rect2(340, y, 600, 12), Color(Color("14171a"), alpha))
+		draw_rect(Rect2(340, y + 1, 600, 10), Color(DeckKit.GOLD if alarm else Color("4a525c"), alpha))
+		if alarm:
+			for i in 26:
+				var x := 340.0 + i * 24.0 - 6.0
+				var stripe := PackedVector2Array([Vector2(x + 6, y + 1), Vector2(x + 18, y + 1), Vector2(x + 12, y + 11), Vector2(x, y + 11)])
+				for j in 4:
+					stripe[j].x = clampf(stripe[j].x, 340.0, 940.0)
+				if stripe[1].x - stripe[0].x > 1.0 and stripe[2].x - stripe[3].x > 1.0:
+					draw_colored_polygon(stripe, Color(Color("14171a"), alpha))
+		else:
+			draw_rect(Rect2(340, y + 1, 600, 1), Color(Color("8b95a0"), alpha))
 	for i in lines.size():
 		var offset := slide if i % 2 == 0 else -slide
-		UiKit.text(self, lines[i], Vector2(340 + offset, 302 + i * 32), 34 if i == 0 else 20,
-			Color(tint.lightened(0.5) if i == 0 else UiKit.TEXT, alpha), 600, HORIZONTAL_ALIGNMENT_CENTER, i == 0)
+		var tint := (UiKit.DANGER.lightened(0.15) if alarm else Color.WHITE) if i == 0 else DeckKit.AMBER
+		DeckKit.text(self, lines[i], Vector2(340 + offset, 303 + i * 33), 38 if i == 0 else 21, Color(tint, alpha),
+			700 if i == 0 else 600, 600, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## Red edges when you lose hull, and a slow pulse while it is low.

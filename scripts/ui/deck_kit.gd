@@ -1,6 +1,7 @@
 class_name DeckKit
-## Drawn parts of the "flight deck" side panels: metal plates with screws,
-## sunken wells, segmented dials and key caps, lettered in Chakra Petch.
+## Drawn parts of the "flight deck" look used on every screen: metal plates with
+## screws, sunken wells, segmented dials and gauges, and key caps, lettered in
+## Chakra Petch.
 
 const BACK := Color("15181c")
 const WELL := Color("0a0d10")
@@ -101,6 +102,70 @@ static func wheel(ci: CanvasItem, rect: Rect2, digit: String, color: Color) -> v
 	text(ci, digit, Vector2(rect.position.x, rect.position.y + 34.5), 34, color, 700, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
+## Row of segments in a sunken slot. `trail` works as it does for the dial.
+static func gauge(ci: CanvasItem, rect: Rect2, ratio: float, color: Color, segments := 20, trail := 0.0) -> void:
+	well(ci, rect)
+	var inner := rect.grow(-2)
+	var pitch := inner.size.x / segments
+	for i in segments:
+		var slot := Rect2(inner.position.x + i * pitch + 1, inner.position.y, pitch - 2, inner.size.y)
+		ci.draw_rect(slot, Color(color.darkened(0.8), 0.7))
+		var lost := clampf(trail * segments - i, 0.0, 1.0)
+		if lost > 0.02:
+			ci.draw_rect(Rect2(slot.position, Vector2(slot.size.x * lost, slot.size.y)), Color(1, 1, 1, 0.55))
+		var lit := clampf(ratio * segments - i, 0.0, 1.0)
+		if lit > 0.02:
+			ci.draw_rect(Rect2(slot.position, Vector2(slot.size.x * lit, slot.size.y)), color)
+
+
+## Push button. `heat` goes from 0, plain steel, to 1, lit up gold.
+static func button(ci: CanvasItem, rect: Rect2, heat: float) -> void:
+	ci.draw_style_box(_box("plate", Color("24292f"), 6, 6), rect)
+	ci.draw_colored_polygon(rounded(rect, 6.0), Color("121518").lerp(Color("a87400"), heat))
+	_shade(ci, Rect2(rect.position, rect.size - Vector2(0, 4)), 6.0, Color("4a525c").lerp(Color("ffe58a"), heat),
+		Color("2d333a").lerp(Color("f2bf35"), heat))
+	ci.draw_line(rect.position + Vector2(5, 0.5), Vector2(rect.end.x - 5, rect.position.y + 0.5),
+		Color("6b747f").lerp(Color("fff1b0"), heat), 1.0)
+
+
+static func outline(ci: CanvasItem, rect: Rect2, color: Color, width := 2.0) -> void:
+	var points := rounded(rect, 6.0)
+	points.append(points[0])
+	ci.draw_polyline(points, color, width, true)
+
+
+## Round instrument with a steel rim. A colour adds a lit ring inside the rim.
+static func round_well(ci: CanvasItem, at: Vector2, radius: float, ring := Color.TRANSPARENT, width := 3.0) -> void:
+	ci.draw_circle(at + Vector2(0, 2), radius + 1.0, Color(0, 0, 0, 0.5), true, -1.0, true)
+	ci.draw_circle(at, radius, Color("6b747f"), true, -1.0, true)
+	ci.draw_circle(at, radius - 1.5, Color("1a1e23"), true, -1.0, true)
+	ci.draw_circle(at, radius - 3.0, WELL, true, -1.0, true)
+	if ring.a > 0.0:
+		ci.draw_arc(at, radius - 3.0 - width * 0.5, 0, TAU, 64, ring, width, true)
+
+
+static func crosshair(ci: CanvasItem, at: Vector2, radius: float) -> void:
+	for arm: Vector2 in [Vector2(radius, 0), Vector2(0, radius)]:
+		ci.draw_line(at - arm, at + arm, Color("25303a"), 1.0)
+	ci.draw_arc(at, radius * 0.65, 0, TAU, 48, Color("25303a"), 1.0, true)
+
+
+static func rail(ci: CanvasItem, x: float) -> void:
+	ci.draw_rect(Rect2(x, 0, 7, 720), Color("0c0e11"))
+	ci.draw_rect(Rect2(x + 1, 0, 5, 720), Color("3d454e"))
+	ci.draw_rect(Rect2(x + 2, 0, 2, 720), Color("6b747f"))
+
+
+## Slice of a sector's background, filling `rect`.
+static func scene(ci: CanvasItem, rect: Rect2, sector: int, light: float) -> void:
+	var tex := Art.texture("backgrounds/sector_%d" % (sector + 1))
+	if tex == null:
+		ci.draw_rect(rect, Color(SectorData.ALL[sector].color, light))
+		return
+	var zoom := tex.get_width() / maxf(380.0, rect.size.x + 40.0)
+	ci.draw_texture_rect_region(tex, rect, Rect2(Vector2(20, 60) * zoom, rect.size * zoom), Color(1, 1, 1, light))
+
+
 static func _box(id: String, fill: Color, corner: int, shadow: int) -> StyleBoxFlat:
 	if not _boxes.has(id):
 		var box := StyleBoxFlat.new()
@@ -113,15 +178,20 @@ static func _box(id: String, fill: Color, corner: int, shadow: int) -> StyleBoxF
 	return _boxes[id]
 
 
-## Rounded rectangle shaded from top to bottom.
-static func _shade(ci: CanvasItem, rect: Rect2, corner: float, top: Color, low: Color) -> void:
+static func rounded(rect: Rect2, corner: float) -> PackedVector2Array:
 	var points := PackedVector2Array()
-	var colors := PackedColorArray()
 	for i in 4:
 		var x := rect.end.x - corner if i == 0 or i == 3 else rect.position.x + corner
 		var y := rect.end.y - corner if i < 2 else rect.position.y + corner
 		for j in 5:
-			var p := Vector2(x, y) + Vector2.from_angle((i + j / 4.0) * PI / 2.0) * corner
-			points.append(p)
-			colors.append(top.lerp(low, (p.y - rect.position.y) / rect.size.y))
+			points.append(Vector2(x, y) + Vector2.from_angle((i + j / 4.0) * PI / 2.0) * corner)
+	return points
+
+
+## Rounded rectangle shaded from top to bottom.
+static func _shade(ci: CanvasItem, rect: Rect2, corner: float, top: Color, low: Color) -> void:
+	var points := rounded(rect, corner)
+	var colors := PackedColorArray()
+	for p in points:
+		colors.append(top.lerp(low, (p.y - rect.position.y) / rect.size.y))
 	ci.draw_polygon(points, colors)

@@ -11,7 +11,8 @@ var _buttons: Array[Button] = []
 var _entrance: Array[Control] = []
 
 
-## A button that draws its own cut-corner panel and grows a little when chosen.
+## A metal button, or a card when `strip` is on. It grows a little and lights up
+## when chosen.
 class Plate:
 	extends Button
 	var tint := Color.WHITE
@@ -22,7 +23,11 @@ class Plate:
 	func _ready() -> void:
 		for state: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 			add_theme_stylebox_override(state, StyleBoxEmpty.new())
-		resized.connect(func() -> void: pivot_offset = size / 2.0)
+		resized.connect(_center)
+		_center()
+
+	func _center() -> void:
+		pivot_offset = size / 2.0
 
 	func _process(delta: float) -> void:
 		var target := 1.0 if has_focus() else 0.0
@@ -34,13 +39,28 @@ class Plate:
 		queue_redraw()
 
 	func _draw() -> void:
-		var fill := UiKit.PANEL.lerp(tint, 0.05 + 0.07 * _heat)
-		UiKit.panel(self, Rect2(Vector2.ZERO, size), tint, fill, _heat, 16.0 if strip else 10.0)
-		if strip:
-			draw_rect(Rect2(20, size.y - 4, size.x - 40, 2), Color(tint, 0.35 + 0.65 * _heat))
-		if caption != "":
-			UiKit.text(self, caption, Vector2(0, size.y / 2.0 + 6.0), 17, Color.WHITE if not disabled else Color("8fb0c6"),
-				size.x, HORIZONTAL_ALIGNMENT_CENTER, true)
+		var box := Rect2(Vector2.ZERO, size)
+		if caption == "":
+			DeckKit.plate(self, box, strip)
+			_draw_lit(box, _heat)
+			return
+		DeckKit.button(self, box, _heat)
+		var ink := (Color.WHITE if not disabled else DeckKit.FAINT).lerp(Color("2a1d00"), _heat)
+		DeckKit.text(self, caption, Vector2(0, size.y / 2.0 + 5.0), 20, ink, 700, size.x, HORIZONTAL_ALIGNMENT_CENTER)
+
+	## Coloured edge around a card that is being pointed at.
+	func _draw_lit(box: Rect2, power: float) -> void:
+		if power > 0.0:
+			DeckKit.outline(self, box.grow(2), Color(tint, 0.25 * power), 7.0)
+			DeckKit.outline(self, box, Color(tint, power), 2.5)
+
+
+## Metal backing for menus without cards.
+class Backing:
+	extends MarginContainer
+
+	func _draw() -> void:
+		DeckKit.plate(self, Rect2(Vector2.ZERO, size))
 
 
 ## Picture at the top of a card: a craft, an upgrade badge or any art id.
@@ -52,20 +72,9 @@ class Picture:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		var at := size / 2.0
 		if data.has("upgrade"):
-			UiKit.soft_glow(self, at, 72, data.color)
-			UiKit.badge(self, data.upgrade, at, 54.0)
+			UiKit.badge(self, data.upgrade, at, 56.0)
 			return
-		UiKit.soft_glow(self, at, 70, data.color)
 		Art.unit(self, data.art, data.get("shape", Art.ngon(4)), data.color, data.get("half", 44.0), at)
-
-
-class Bar:
-	extends Control
-	var ratio := 0.0
-	var tint := Color.WHITE
-
-	func _draw() -> void:
-		UiKit.bar(self, Rect2(Vector2.ZERO, size - Vector2(4, 0)), ratio, tint, 10)
 
 
 ## The five starter craft in formation, for the title screen.
@@ -94,7 +103,7 @@ func _init(title: String, subtitle: String, cards: Array[Dictionary], buttons: A
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var color: Color = options.get("color", UiKit.ACCENT)
 	var shade := ColorRect.new()
-	shade.color = Color(0.015, 0.025, 0.05, options.get("dim", 0.86))
+	shade.color = Color(0.03, 0.035, 0.04, options.get("dim", 0.86))
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	var center := CenterContainer.new()
@@ -103,16 +112,25 @@ func _init(title: String, subtitle: String, cards: Array[Dictionary], buttons: A
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 16)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	center.add_child(column)
+	if cards.is_empty() and not options.get("big", false):
+		var backing := Backing.new()
+		for side: String in ["left", "right"]:
+			backing.add_theme_constant_override("margin_" + side, 44)
+		for side: String in ["top", "bottom"]:
+			backing.add_theme_constant_override("margin_" + side, 30)
+		center.add_child(backing)
+		backing.add_child(column)
+	else:
+		center.add_child(column)
 	if options.get("lineup", false):
 		var lineup := LineUp.new()
 		lineup.custom_minimum_size = Vector2(640, 200)
 		_add(column, lineup)
-	_add(column, _title(title, color, 82 if options.get("big", false) else 44))
+	_add(column, _sign(title) if options.get("big", false) else _text(title, 42, color, 700))
 	if subtitle != "":
-		_add(column, _text(subtitle, 18, Color("9fbdd1")))
+		_add(column, _text(subtitle, 18, DeckKit.LABEL))
 	if options.has("stats"):
-		_add(column, _stat_tiles(options.stats, color))
+		_add(column, _stat_tiles(options.stats))
 	if not cards.is_empty():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 16)
@@ -122,7 +140,7 @@ func _init(title: String, subtitle: String, cards: Array[Dictionary], buttons: A
 			_add(row, _card(card))
 	for entry in buttons:
 		var button := Plate.new()
-		button.caption = String(entry[1]).to_upper()
+		button.caption = entry[1]
 		button.tint = color
 		button.custom_minimum_size = Vector2(300, 48)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -181,81 +199,61 @@ func _card(data: Dictionary) -> Button:
 		picture.custom_minimum_size = Vector2(0, data.get("picture", 112))
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(picture)
-	box.add_child(_text(data.name, 20, Color.WHITE))
-	var tag := _text(String(data.tag).to_upper(), 12, color)
-	tag.add_theme_font_override("font", UiKit.heading())
-	box.add_child(tag)
-	var body := _text(data.body, 15, Color("bcd2e0"))
-	body.custom_minimum_size.y = data.get("body_height", 0)
-	box.add_child(body)
-	for bar: Array in data.get("bars", []):
-		box.add_child(_stat_bar(bar[0], bar[1], color))
-	if data.has("footer"):
-		var gap := Control.new()
-		gap.custom_minimum_size.y = 2
-		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(gap)
-		var heading := _text(String(data.footer[0]).to_upper(), 12, UiKit.GOLD)
-		heading.add_theme_font_override("font", UiKit.heading())
-		box.add_child(heading)
-		box.add_child(_text(data.footer[1], 14, Color("e8dfae")))
+	box.add_child(_text(data.name, 21, Color.WHITE, 700))
+	box.add_child(_text(data.tag, 14, color, 600))
+	box.add_child(_text(data.body, 16, DeckKit.LABEL))
 	return button
 
 
-func _stat_bar(title: String, ratio: float, color: Color) -> Control:
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var label := _text(title, 13, UiKit.DIM)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	label.custom_minimum_size.x = 56
-	row.add_child(label)
-	var bar := Bar.new()
-	bar.ratio = ratio
-	bar.tint = color
-	bar.custom_minimum_size = Vector2(0, 9)
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(bar)
-	return row
-
-
-func _stat_tiles(stats: Array, color: Color) -> Control:
+## Sunken read-outs, like the hull and shield ones beside the playfield.
+func _stat_tiles(stats: Array) -> Control:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
 	for stat: Array in stats:
-		var tile := PanelContainer.new()
-		var style := StyleBoxFlat.new()
-		style.bg_color = UiKit.PANEL
-		style.border_color = Color(color, 0.5)
-		style.border_width_top = 2
-		style.set_content_margin_all(12)
-		tile.add_theme_stylebox_override("panel", style)
-		tile.custom_minimum_size = Vector2(156, 0)
-		var box := VBoxContainer.new()
-		tile.add_child(box)
-		var label := _text(String(stat[0]).to_upper(), 12, UiKit.DIM)
-		label.add_theme_font_override("font", UiKit.heading())
-		box.add_child(label)
-		box.add_child(_text(stat[1], 26, Color.WHITE))
+		var tile := Readout.new()
+		tile.stat = stat
+		tile.custom_minimum_size = Vector2(150, 72)
 		row.add_child(tile)
 	return row
 
 
-func _title(content: String, color: Color, font_size: int) -> Label:
-	var label := _text(content, font_size, Color("f2fbff"))
-	label.add_theme_font_override("font", UiKit.heading())
-	label.add_theme_color_override("font_outline_color", Color(color, 0.28))
-	label.add_theme_constant_override("outline_size", int(font_size * 0.32))
-	return label
+class Readout:
+	extends Control
+	var stat: Array
+
+	func _draw() -> void:
+		DeckKit.well(self, Rect2(Vector2.ZERO, size))
+		DeckKit.text(self, stat[0], Vector2(0, 24), 14, DeckKit.FAINT, 600, size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		DeckKit.text(self, stat[1], Vector2(6, 56), 28, Color.WHITE, 700, size.x - 12, HORIZONTAL_ALIGNMENT_CENTER)
 
 
-func _text(content: String, font_size: int, color: Color) -> Label:
+## The game's name on a metal sign.
+func _sign(content: String) -> Control:
+	var board := Signboard.new()
+	board.content = content
+	board.custom_minimum_size = Vector2(560, 132)
+	board.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	return board
+
+
+class Signboard:
+	extends Control
+	var content := ""
+
+	func _draw() -> void:
+		DeckKit.plate(self, Rect2(Vector2.ZERO, size))
+		DeckKit.well(self, Rect2(22, 20, size.x - 44, size.y - 40))
+		DeckKit.text(self, content, Vector2(0, 95), 82, Color("a87400"), 700, size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		DeckKit.text(self, content, Vector2(0, 91), 82, DeckKit.GOLD, 700, size.x, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _text(content: String, font_size: int, color: Color, weight := 500) -> Label:
 	var label := Label.new()
 	label.text = content
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_override("font", DeckKit.font(weight))
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	if font_size < 18:

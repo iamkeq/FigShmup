@@ -7,6 +7,7 @@ extends Control
 signal picked(node: StarMap.MapNode)
 
 const AREA := Rect2(340, 0, 940, 720)
+const CHART := Rect2(348, 10, 584, 700)
 const LEFT := 400.0
 const COLUMN := 112.0
 const BOTTOM := 648.0
@@ -98,8 +99,8 @@ func _size(node: StarMap.MapNode) -> float:
 
 
 func _draw() -> void:
-	draw_polygon(PackedVector2Array([AREA.position, Vector2(AREA.end.x, 0), AREA.end, Vector2(AREA.position.x, AREA.end.y)]),
-		PackedColorArray([Color("0b1420"), Color("0b1420"), Color("05080f"), Color("05080f")]))
+	draw_rect(AREA, DeckKit.BACK)
+	DeckKit.rail(self, 940.0)
 	_draw_sectors()
 	for row: Array in run.map.rows:
 		for node: StarMap.MapNode in row:
@@ -112,16 +113,20 @@ func _draw() -> void:
 	_draw_legend()
 
 
-## Tinted bands with the sector names, so you can see where the run is heading.
+## Chart with a picture of each sector, so you can see where the run is heading.
 func _draw_sectors() -> void:
+	DeckKit.well(self, CHART)
 	for i in SectorData.ALL.size():
-		var y := BOTTOM - (i * SectorData.ROWS_PER_SECTOR + 1.5) * ROW
 		var height := ROW * SectorData.ROWS_PER_SECTOR
-		var tint: Color = SectorData.ALL[i].color
-		draw_rect(Rect2(342, y, 596, height), Color(tint, 0.3 if i % 2 == 0 else 0.2))
-		draw_line(Vector2(342, y), Vector2(938, y), Color(tint.lightened(0.3), 0.35), 1.0)
-		draw_set_transform(Vector2(362, y + height - 2.0), -PI / 2.0)
-		UiKit.text(self, SectorData.ALL[i].name, Vector2.ZERO, 10, Color(tint.lightened(0.6), 0.8), height - 4.0,
+		var y := BOTTOM - (i * SectorData.ROWS_PER_SECTOR + 1.5) * ROW
+		var band := Rect2(CHART.position.x + 26, y + 1, CHART.size.x - 28, height - 2)
+		DeckKit.scene(self, band, i, 0.3)
+		draw_rect(band, Color(Color(SectorData.ALL[i].color), 0.14))
+		var tab := Rect2(CHART.position.x + 2, y + 1, 22, height - 2)
+		draw_rect(tab, Color("2d333a"))
+		draw_rect(Rect2(tab.position, Vector2(tab.size.x, 1)), Color("59626d"))
+		draw_set_transform(Vector2(tab.position.x + 15, y + height - 4.0), -PI / 2.0)
+		DeckKit.text(self, SectorData.ALL[i].name, Vector2.ZERO, 12, DeckKit.LABEL, 600, height - 8.0,
 			HORIZONTAL_ALIGNMENT_CENTER)
 		draw_set_transform(Vector2.ZERO)
 
@@ -137,14 +142,14 @@ func _draw_link(a: StarMap.MapNode, b: StarMap.MapNode) -> void:
 		draw_line(from, to, UiKit.GOLD, 3.0, true)
 	elif a == run.node:
 		# Dashes that run toward the nodes you can pick.
-		draw_line(from, to, Color(UiKit.ACCENT, 0.25), 5.0, true)
+		draw_line(from, to, Color(DeckKit.AMBER, 0.25), 5.0, true)
 		var length := from.distance_to(to)
 		var at := fmod(_time * 22.0, 11.0)
 		while at < length:
 			draw_line(from + way * at, from + way * minf(at + 6.0, length), Color.WHITE, 2.0, true)
 			at += 11.0
 	else:
-		draw_dashed_line(from, to, Color(0.55, 0.72, 0.85, 0.32), 1.5, 6.0, true, true)
+		draw_dashed_line(from, to, Color(DeckKit.FAINT, 0.5), 2.0, 6.0, true, true)
 
 
 func _draw_node(node: StarMap.MapNode) -> void:
@@ -155,7 +160,6 @@ func _draw_node(node: StarMap.MapNode) -> void:
 	var open := node in _open
 	var visited := node in run.path
 	var behind := not visited and not open and run.node != null and node.row <= run.node.row
-	var fade := 0.28 if behind else 1.0
 	if open:
 		half += sin(_time * 4.5) * 1.5
 		UiKit.soft_glow(self, at, half * 2.3, tint)
@@ -164,13 +168,12 @@ func _draw_node(node: StarMap.MapNode) -> void:
 	if node == _shown:
 		half += 3.0
 		draw_arc(at, half + 6.0, 0, TAU, 40, Color.WHITE, 2.0, true)
-	var points := PackedVector2Array()
-	for p in Art.ngon(8 if node.type in ["elite", "mega"] else 6):
-		points.append(at + p * half)
-	draw_colored_polygon(points, Color(Color("0a1120").lerp(tint, 0.42 if open else 0.16), 1.0))
-	points.append(points[0])
-	draw_polyline(points, Color(UiKit.GOLD if visited else tint, fade), 3.0 if open or visited else 1.5, true)
-	Art.unit(self, "map/" + node.type, Art.ngon(4), Color(tint, fade * (0.45 if visited else 1.0)), half * 0.66, at)
+	# Lit ring for nodes you can pick, gold for visited ones, dull for the rest.
+	var ring := UiKit.GOLD if visited else tint
+	DeckKit.round_well(self, at, half + 1.0, ring if open or visited else ring.darkened(0.35), 3.0 if open or visited else 2.0)
+	Art.unit(self, "map/" + node.type, Art.ngon(4), Color(tint, 0.45 if visited else 1.0), half * 0.64, at)
+	if behind:
+		draw_circle(at, half + 2.0, Color(DeckKit.WELL, 0.72), true, -1.0, true)
 	if visited:
 		draw_polyline(PackedVector2Array([at + Vector2(-8, 0), at + Vector2(-2, 7), at + Vector2(9, -7)]), UiKit.GOLD, 3.5, true)
 
@@ -181,31 +184,35 @@ func _draw_details() -> void:
 	var tint: Color = info.color
 	var boss := node.boss
 	var x := 956.0
-	UiKit.panel(self, Rect2(x, 16, 308, 446), tint, UiKit.PANEL, 0.35)
+	DeckKit.plate(self, Rect2(x, 14, 308, 450))
 	var sector: Dictionary = SectorData.ALL[mini(node.row / SectorData.ROWS_PER_SECTOR, 4)]
-	UiKit.text(self, String(sector.name).to_upper(), Vector2(x + 16, 44), 12, UiKit.DIM, 276, HORIZONTAL_ALIGNMENT_LEFT, true)
-	UiKit.text(self, info.name, Vector2(x + 16, 74), 24, Color.WHITE)
-	var font := ThemeDB.fallback_font
-	draw_multiline_string(font, Vector2(x + 16, 100), info.desc, HORIZONTAL_ALIGNMENT_LEFT, 276, 15, 3, Color("bcd2e0"))
-	UiKit.text(self, "GUARDED BY", Vector2(x + 16, 172), 12, UiKit.DANGER, -1, HORIZONTAL_ALIGNMENT_LEFT, true)
-	UiKit.soft_glow(self, Vector2(x + 154, 248), 92, boss.color)
-	Art.unit(self, "bosses/" + String(boss.id), boss.shape, boss.color, 56.0, Vector2(x + 154, 248))
-	UiKit.text(self, boss.name, Vector2(x + 16, 338), 17, Color.WHITE, 276, HORIZONTAL_ALIGNMENT_CENTER, true)
-	draw_line(Vector2(x + 16, 356), Vector2(x + 292, 356), Color(tint, 0.35), 1.0)
-	UiKit.text(self, "REWARD", Vector2(x + 16, 380), 12, UiKit.GOLD, -1, HORIZONTAL_ALIGNMENT_LEFT, true)
-	draw_multiline_string(font, Vector2(x + 16, 402), info.reward, HORIZONTAL_ALIGNMENT_LEFT, 276, 15, 2, Color("e8dfae"))
+	DeckKit.text(self, sector.name, Vector2(x + 24, 44), 14, DeckKit.AMBER, 600, 260)
+	DeckKit.text(self, info.name, Vector2(x + 24, 71), 24, Color.WHITE, 700, 260)
+	UiKit.paragraph(self, info.desc, Vector2(x + 24, 94), 15, DeckKit.LABEL, 262, 3)
+	var screen := Rect2(x + 18, 146, 272, 194)
+	DeckKit.well(self, screen)
+	DeckKit.text(self, "GUARDED BY", Vector2(x + 30, 168), 13, DeckKit.FAINT)
+	DeckKit.crosshair(self, Vector2(x + 154, 242), 72.0)
+	UiKit.soft_glow(self, Vector2(x + 154, 242), 88, boss.color)
+	Art.unit(self, "bosses/" + String(boss.id), boss.shape, boss.color, 54.0, Vector2(x + 154, 242))
+	DeckKit.text(self, boss.name, Vector2(x + 26, 329), 18, Color.WHITE, 700, 256, HORIZONTAL_ALIGNMENT_CENTER)
+	DeckKit.text(self, "REWARD", Vector2(x + 24, 363), 14, DeckKit.GOLD)
+	UiKit.paragraph(self, info.reward, Vector2(x + 24, 382), 15, Color("e8dfae"), 262, 2)
 	if node in _open:
-		UiKit.text(self, "Enter or click to launch", Vector2(x + 16, 449), 13, Color.WHITE.lerp(tint, 0.5 + 0.5 * sin(_time * 4.0)), 276,
+		var prompt := Rect2(x + 18, 419, 272, 30)
+		DeckKit.button(self, prompt, 0.75 + 0.25 * sin(_time * 4.0))
+		DeckKit.text(self, "Enter or click to launch", Vector2(x + 18, 438), 14, Color("2a1d00"), 700, 272,
 			HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_legend() -> void:
-	UiKit.panel(self, Rect2(956, 474, 308, 230), UiKit.LINE)
-	UiKit.text(self, "MAP", Vector2(972, 496), 13, UiKit.DIM, -1, HORIZONTAL_ALIGNMENT_LEFT, true)
-	var y := 522.0
+	DeckKit.plate(self, Rect2(956, 476, 308, 230))
+	DeckKit.text(self, "MAP", Vector2(980, 502), 14, DeckKit.LABEL)
+	var y := 527.0
 	for type: String in SectorData.NODES:
 		var info: Dictionary = SectorData.NODES[type]
-		Art.unit(self, "map/" + type, Art.ngon(4), info.color, 12.0, Vector2(988, y))
-		UiKit.text(self, info.name, Vector2(1012, y + 5), 14, info.color)
+		DeckKit.round_well(self, Vector2(993, y), 15.0, info.color, 1.5)
+		Art.unit(self, "map/" + type, Art.ngon(4), info.color, 9.5, Vector2(993, y))
+		DeckKit.text(self, info.name, Vector2(1020, y + 5), 15, Color("eef2f6"))
 		y += 32.0
-	UiKit.text(self, "Every node ends in a boss.", Vector2(972, 690), 13, UiKit.DIM)
+	DeckKit.text(self, "Every node ends in a boss.", Vector2(980, 689), 13, DeckKit.FAINT, 500)
