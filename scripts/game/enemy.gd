@@ -13,6 +13,7 @@ var speed := 100.0
 var score := 0
 var elite := false
 var dead := false
+var burst := 0
 
 var _ai := ""
 var _attack := ""
@@ -42,6 +43,8 @@ func setup(owner_world: World, id: String, pos: Vector2, is_elite: bool, slot_y:
 	hp = float(data.hp) * float(world.run.sector_info().hp)
 	_ai = data.ai
 	_attack = data.get("attack", "")
+	burst = data.get("burst", 0)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_fire_gap = float(data.fire) * (0.9 - sector * 0.11)
 	if elite:
 		hp *= 2.6
@@ -65,6 +68,12 @@ func step(delta: float) -> void:
 			position.y += speed * delta
 			position.x = clampf(_slot.x + sin(_age * 2.4) * 90.0, radius, World.SIZE.x - radius)
 			_try_fire(delta)
+		"swarm":
+			# Buzzes down while leaning toward the player.
+			position.y += speed * delta
+			var lean := clampf(world.player.position.x - position.x, -70.0, 70.0)
+			position.x += (lean + sin(_age * 7.0 + _slot.x) * 110.0) * delta
+			position.x = clampf(position.x, radius, World.SIZE.x - radius)
 		"drift":
 			position += Vector2(sin(_slot.x) * 40.0, speed) * delta
 			rotation += delta * cos(_slot.x)
@@ -112,7 +121,7 @@ func _can_fire() -> bool:
 
 func _try_fire(delta: float) -> void:
 	_fire_timer -= delta
-	if _fire_timer <= 0.0 and _can_fire():
+	if _fire_gap > 0.0 and _fire_timer <= 0.0 and _can_fire():
 		_fire_timer = _fire_gap
 		fire(to_player(), 215.0 + world.run.sector * 22.0)
 
@@ -148,7 +157,6 @@ func _hover(delta: float) -> void:
 	_fire_timer -= delta
 	match _attack:
 		"spin":
-			rotation += delta * 2.0
 			if _fire_timer <= 0.0:
 				_fire_timer = _fire_gap
 				_spin += 0.42
@@ -162,22 +170,23 @@ func _hover(delta: float) -> void:
 		"snipe":
 			if _fire_timer > 0.35:
 				_aim = to_player()  # Aim locks just before the shot.
+				rotation = _aim.angle() - PI / 2.0
 			if _fire_timer <= 0.0:
 				_fire_timer = _fire_gap
 				for i in 3:
 					fire(_aim, 520.0 + i * 45.0, 6.0, Color("ffd0f5"), "enemy_diamond")
-		"launch":
+		"bombs":
 			if _fire_timer <= 0.0:
 				_fire_timer = _fire_gap
 				if world.enemies.size() < 22:
-					world.spawn("drone", position + Vector2(-34, 20))
-					world.spawn("drone", position + Vector2(34, 20))
+					world.spawn("mine", position + Vector2(-40, 24))
+					world.spawn("mine", position + Vector2(40, 24))
 
 
 func _draw() -> void:
 	if _attack == "snipe" and _fire_timer < 1.1 and position.y >= _slot.y - 25.0:
 		var heat := 1.0 - _fire_timer / 1.1
-		draw_line(Vector2.ZERO, _aim * 900.0, Color(1, 0.4, 0.8, 0.12 + heat * 0.4), 1.0 + heat * 2.0)
+		draw_line(Vector2.ZERO, _aim.rotated(-rotation) * 900.0, Color(1, 0.4, 0.8, 0.12 + heat * 0.4), 1.0 + heat * 2.0)
 	if elite:
 		draw_arc(Vector2.ZERO, radius * 1.4, 0, TAU, 32, Color("ffd54a"), 2.0, true)
 	Art.unit(self, _art_id, shape, color, radius, Vector2.ZERO, _flash * 0.7)

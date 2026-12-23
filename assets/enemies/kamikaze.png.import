@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6dlxi1ucroi1"
-path="res://.godot/imported/sniper_strip6.png-ba067d9792776fcb9090a9a6b175d227.ctex"
+uid="uid://ctgifowi7w3q3"
+path="res://.godot/imported/kamikaze.png-965245b870a99242f5edd36cfbc2dfe6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/sniper_strip6.png"
-dest_files=["res://.godot/imported/sniper_strip6.png-ba067d9792776fcb9090a9a6b175d227.ctex"]
+source_file="res://assets/enemies/kamikaze.png"
+dest_files=["res://.godot/imported/kamikaze.png-965245b870a99242f5edd36cfbc2dfe6.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

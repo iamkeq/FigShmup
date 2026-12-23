@@ -41,11 +41,12 @@ static func _wave(rng: RandomNumberGenerator, sector: int, budget: float, time: 
 			var entry := _entry(type, x, -40.0, time, rng.randf() < elite_chance)
 			entry.slot_y = SLOTS[rng.randi_range(0, 2)]
 			out.append(entry)
-	var small: Array[String] = ["drone", "weaver"]
-	if sector >= 1:
-		small.append("rammer")
+	var small: Array[String] = []
+	for type: String in EnemyData.ALL:
+		if EnemyData.ALL[type].ai != "hover" and int(EnemyData.ALL[type].sector) <= sector:
+			small.append(type)
 	var pick := small[rng.randi_range(0, small.size() - 1)]
-	var amount := int(ceilf(budget / float(EnemyData.ALL[pick].cost)))
+	var amount := int(ceilf(budget / float(EnemyData.ALL[pick].cost))) * int(EnemyData.ALL[pick].get("pack", 1))
 	if amount <= 0:
 		return
 	var center := rng.randf_range(170, 430)

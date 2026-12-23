@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cub52bta4q6ro"
-path="res://.godot/imported/carrier_strip4.png-60a21bd4b9dc7bf3f074b5af00af1628.ctex"
+uid="uid://cwym4msxwm0cf"
+path="res://.godot/imported/turret.png-84aab2e8c04167774a3e2bc2c89cbcc2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/carrier_strip4.png"
-dest_files=["res://.godot/imported/carrier_strip4.png-60a21bd4b9dc7bf3f074b5af00af1628.ctex"]
+source_file="res://assets/enemies/turret.png"
+dest_files=["res://.godot/imported/turret.png-84aab2e8c04167774a3e2bc2c89cbcc2.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

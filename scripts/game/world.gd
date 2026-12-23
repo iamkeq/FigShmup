@@ -175,6 +175,9 @@ func on_enemy_killed(enemy: Enemy) -> void:
 		Sfx.play("boom")
 		pickups.drop(enemy.position, 20, 0)
 		return
+	if enemy.burst > 0 and not run.is_boss_stage():
+		for i in enemy.burst:
+			enemy.fire(Vector2.from_angle(TAU * i / enemy.burst), 150.0, 6.0, enemy.color, "enemy_fire")
 	fx.explosion(enemy.position, enemy.color, int(8 + enemy.radius * 0.6), 220.0)
 	shake(enemy.radius * 0.08)
 	Sfx.play("explode")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cg7c4o2a54b51"
-path="res://.godot/imported/drone_strip6.png-f403113e108310d98d2ad25e4cdace50.ctex"
+uid="uid://bwc6i4ywq0cpr"
+path="res://.godot/imported/weaver.png-f91ee113d9e5cdd8dd6d679f6ca0f4cb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/drone_strip6.png"
-dest_files=["res://.godot/imported/drone_strip6.png-f403113e108310d98d2ad25e4cdace50.ctex"]
+source_file="res://assets/enemies/weaver.png"
+dest_files=["res://.godot/imported/weaver.png-f91ee113d9e5cdd8dd6d679f6ca0f4cb.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

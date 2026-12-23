@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byvdfifi5djb6"
-path="res://.godot/imported/weaver_strip4.png-0e86d6fa9a8a811ae2b15b365f7eaed4.ctex"
+uid="uid://bk53ln6ldauk3"
+path="res://.godot/imported/mine.png-dbc337d583ef28daabee59e987e2f580.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/weaver_strip4.png"
-dest_files=["res://.godot/imported/weaver_strip4.png-0e86d6fa9a8a811ae2b15b365f7eaed4.ctex"]
+source_file="res://assets/enemies/mine.png"
+dest_files=["res://.godot/imported/mine.png-dbc337d583ef28daabee59e987e2f580.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
