@@ -145,24 +145,27 @@ func _draw_sector(run: RunState) -> void:
 	UiKit.text(self, "SECTOR %d / %d" % [sector + 1, SectorData.ALL.size()], Vector2(RIGHT + 16, 43), 13, UiKit.ACCENT, -1,
 		HORIZONTAL_ALIGNMENT_LEFT, true)
 	UiKit.text(self, SectorData.ALL[sector].name, Vector2(RIGHT + 16, 72), 22, Color.WHITE)
-	# Stages as dots on a line, ending in the boss.
-	var last := SectorData.STAGES_PER_SECTOR
-	var from := Vector2(RIGHT + 34, 116)
-	var step := (WIDE - 68) / last
-	draw_line(from, from + Vector2(step * last, 0), UiKit.LINE, 3.0)
-	draw_line(from, from + Vector2(step * mini(run.stage, last), 0), UiKit.ACCENT, 3.0)
-	for i in last + 1:
+	# One pip for each row of the map, ending in the mega boss.
+	var from := Vector2(RIGHT + 24, 116)
+	var step := (WIDE - 58) / StarMap.ROWS
+	var here := run.node.row if run.node != null else -1
+	draw_line(from, from + Vector2(step * StarMap.ROWS, 0), UiKit.LINE, 3.0)
+	draw_line(from, from + Vector2(step * maxi(here, 0), 0), UiKit.ACCENT, 3.0)
+	for i in StarMap.ROWS + 1:
+		var last := i == StarMap.ROWS
 		var at := from + Vector2(step * i, 0)
-		var tint := UiKit.DANGER if i == last else UiKit.ACCENT
-		if i == run.stage:
-			draw_circle(at, 15.0 + sin(_time * 4.0) * 2.0, Color(tint, 0.22))
+		var tint: Color = UiKit.DANGER if last else UiKit.ACCENT
+		if i < run.path.size():
+			tint = SectorData.NODES[run.path[i].type].color
+		if i == here:
+			draw_circle(at, 13.0 + sin(_time * 4.0) * 2.0, Color(tint, 0.25))
 		var shape := PackedVector2Array()
-		for p in Art.ngon(4 if i == last else 6):
-			shape.append(at + p * (11.0 if i == last else 9.0))
-		draw_colored_polygon(shape, tint if i <= run.stage else Color("16233a"))
+		for p in Art.ngon(4 if last else 6):
+			shape.append(at + p * (12.0 if last else 7.0))
+		draw_colored_polygon(shape, tint if i <= here else Color("16233a"))
 		shape.append(shape[0])
-		draw_polyline(shape, tint if i <= run.stage else Color(tint, 0.45), 2.0, true)
-	UiKit.text(self, "BOSS", Vector2(from.x + step * last - 40, 146), 11, UiKit.DIM, 80, HORIZONTAL_ALIGNMENT_CENTER, true)
+		draw_polyline(shape, tint if i <= here else Color(tint, 0.45), 1.5, true)
+	UiKit.text(self, "MEGA BOSS", Vector2(RIGHT + 16, 146), 11, UiKit.DIM, WIDE - 32, HORIZONTAL_ALIGNMENT_RIGHT, true)
 
 
 func _draw_score(run: RunState) -> void:
@@ -197,7 +200,7 @@ func _draw_boss(boss: Boss) -> void:
 	var box := Rect2(362, 12, 556, 48)
 	UiKit.panel(self, box, boss.color, Color(0.03, 0.05, 0.09, 0.82), 0.3, 10.0)
 	UiKit.text(self, boss.title, Vector2(362, 31), 14, Color.WHITE, 556, HORIZONTAL_ALIGNMENT_CENTER, true)
-	UiKit.bar(self, Rect2(378, 39, 520, 11), boss.hp / boss.max_hp, boss.color, 40, _boss_trail)
+	UiKit.bar(self, Rect2(378, 39, 520, 11), boss.hp / boss.max_hp, Color("6fc8ff") if boss.shielded() else boss.color, 40, _boss_trail)
 	# Marks where its attacks change.
 	for i in range(1, boss.phase_count()):
 		var x := 378.0 + 520.0 * i / boss.phase_count()

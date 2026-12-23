@@ -40,41 +40,51 @@ func _play(ship: String, run_seed: int, god: bool) -> bool:
 	var peak := 0
 	var slowest := 0
 	while true:
-		if not run.is_boss_stage():
-			run.route = SectorData.ROUTES.keys()[run.rng.randi_range(0, 3)]
+		var options := run.choices()
+		run.enter(options[run.rng.randi_range(0, options.size() - 1)])
 		done = ""
 		world.start_stage(run)
 		var start := run.time
 		var hull := run.hull
+		var boss_at := 0.0
 		while done == "" and run.time - start < STAGE_LIMIT:
 			if god:
 				run.hull = run.stats.hull
+			if boss_at == 0.0 and world.boss != null:
+				boss_at = run.time
 			var before := Time.get_ticks_usec()
 			world.step(STEP)
 			slowest = maxi(slowest, Time.get_ticks_usec() - before)
 			peak = maxi(peak, world.bullets.hostile.size())
-		var label := "boss" if run.is_boss_stage() else run.route
-		print("%s %d-%d %-9s %5.1fs hull %3d>%3d" % [ship, run.sector + 1, run.stage + 1, label,
-			run.time - start, hull, run.hull])
+		print("%s %2d %-9s %-12s waves %4.0fs boss %4.0fs hull %3d>%3d of %3d" % [ship, run.node.row + 1, run.node.type,
+			run.node.boss.id, (boss_at if boss_at > 0.0 else run.time) - start, run.time - boss_at if boss_at > 0.0 else 0.0,
+			hull, ceili(run.hull), run.stats.hull])
 		if done == "":
-			print("FAIL %s stuck in %d-%d" % [ship, run.sector + 1, run.stage + 1])
+			print("FAIL %s stuck on row %d" % [ship, run.node.row + 1])
 			return false
 		if done == "dead":
 			break
-		var was_boss := run.is_boss_stage()
-		if was_boss:
-			run.heal(run.stats.hull * 0.35)
-		if run.route == "supply" and not was_boss:
-			run.heal(40.0)
-		else:
-			var picks := UpgradeData.roll(run.rng, run.upgrades, 3, was_boss or run.route == "elite")
-			run.add_upgrade(picks[0].id)
-		if not run.advance():
+		if run.is_mega():
 			done = "won"
 			break
-	print("RESULT %s seed=%d %s sector=%d time=%.0fs score=%d kills=%d peak_shots=%d worst_step=%.1fms" % [
-		ship, run_seed, done, mini(run.sector + 1, 5), run.time, run.score, run.kills, peak, slowest / 1000.0])
+		run.heal(run.stats.hull * RunState.HEAL_PER_NODE)
+		if run.node.type == "supply":
+			run.heal(run.stats.hull * RunState.HEAL_SUPPLY)
+		else:
+			run.add_upgrade(UpgradeData.roll(run.rng, run.upgrades, 3, run.node.type == "elite")[0].id)
+	print("RESULT %s seed=%d %s row=%d time=%.0fs score=%d kills=%d peak_shots=%d worst_step=%.1fms" % [
+		ship, run_seed, done, run.node.row + 1, run.time, run.score, run.kills, peak, slowest / 1000.0])
 	return true
+
+
+## Nearest x that no beam covers.
+func _clear_column(x: float) -> float:
+	for step in range(0, 600, 10):
+		for side: float in [1.0, -1.0]:
+			var spot := x + step * side
+			if spot > 25.0 and spot < 575.0 and world.boss.beams.all(func(b: Vector2) -> bool: return absf(b.x - spot) > 42.0):
+				return spot
+	return x
 
 
 func _bot() -> Dictionary:
@@ -91,6 +101,10 @@ func _bot() -> Dictionary:
 			var distance := maxf(away.length(), 4.0)
 			if distance < 85.0:
 				push += away / distance * (85.0 - distance) / 14.0
+	if world.boss != null:
+		var safe := _clear_column(me.x)
+		if absf(safe - me.x) > 3.0:
+			push.x += 7.0 * signf(safe - me.x)
 	for enemy in world.enemies:
 		var away := me - enemy.position
 		if away.length() < enemy.radius + 90.0:

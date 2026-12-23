@@ -55,6 +55,8 @@ func setup(owner_world: World, id: String, pos: Vector2, is_elite: bool, slot_y:
 	_fire_timer = _fire_gap * randf_range(0.4, 1.0)
 	_slot = Vector2(pos.x, slot_y)
 	_art_id = "enemies/" + id
+	if Art.strip(_art_id).texture == null and data.has("art"):
+		_art_id = data.art
 
 
 func step(delta: float) -> void:
@@ -81,6 +83,8 @@ func step(delta: float) -> void:
 			_charge(delta)
 		"hover":
 			_hover(delta)
+		"orbit":
+			_orbit(delta)
 	if position.y > World.SIZE.y + 50.0 or position.y < -160.0:
 		dead = true
 	if not dead and not world.player.dead \
@@ -145,6 +149,17 @@ func _charge(delta: float) -> void:
 	rotation = _aim.angle() - PI / 2.0
 
 
+## Circles the boss that called it.
+func _orbit(delta: float) -> void:
+	if world.boss == null:
+		return
+	_spin += delta * 0.9
+	var goal := world.boss.position + Vector2.from_angle(_spin) * Vector2(world.boss.radius + 95.0, world.boss.radius * 0.5 + 75.0)
+	goal = goal.clamp(Vector2(radius, radius + 60.0), World.SIZE - Vector2(radius, 250.0))
+	position = position.move_toward(goal, 420.0 * delta)
+	_try_fire(delta)
+
+
 func _hover(delta: float) -> void:
 	if _age > 14.0:
 		position.y -= speed * 1.5 * delta  # Bored: leaves so a stage always ends.
@@ -189,7 +204,7 @@ func _draw() -> void:
 		draw_line(Vector2.ZERO, _aim.rotated(-rotation) * 900.0, Color(1, 0.4, 0.8, 0.12 + heat * 0.4), 1.0 + heat * 2.0)
 	if elite:
 		draw_arc(Vector2.ZERO, radius * 1.4, 0, TAU, 32, Color("ffd54a"), 2.0, true)
-	Art.unit(self, _art_id, shape, color, radius, Vector2.ZERO, _flash * 0.7)
+	Art.unit(self, _art_id, shape, color, radius, Vector2.ZERO, _flash * (0.25 if self is Boss else 0.7))
 	if hp < max_hp and not self is Boss and max_hp > 100.0:
 		draw_set_transform(Vector2.ZERO, -rotation)
 		draw_rect(Rect2(-radius, -radius - 12, radius * 2, 3), Color(1, 1, 1, 0.2))

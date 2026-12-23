@@ -26,6 +26,8 @@ var _queue: Array[Dictionary] = []
 var _clock := 0.0
 var _clear_timer := 0.0
 var _dead_timer := 0.0
+var _boss_timer := 0.0
+var _boss_sent := false
 var _shake := 0.0
 var _origin := Vector2.ZERO
 
@@ -52,6 +54,14 @@ func _process(delta: float) -> void:
 		step(minf(delta, 1.0 / 30.0))
 
 
+## Shows a run in the side panels while its map is open.
+func preview(state: RunState) -> void:
+	run = state
+	clear()
+	player.begin(run)
+	player.visible = false
+
+
 func start_stage(state: RunState) -> void:
 	run = state
 	clear()
@@ -61,13 +71,11 @@ func start_stage(state: RunState) -> void:
 	_clock = 0.0
 	_clear_timer = 0.0
 	_dead_timer = 0.0
-	if run.is_boss_stage():
-		_queue = []
-		show_banner("WARNING\n%s" % run.sector_info().boss.name)
-		Sfx.play("warning")
-	else:
-		_queue = WaveBuilder.build(run)
-		show_banner("SECTOR %d-%d\n%s" % [run.sector + 1, run.stage + 1, run.route_info().name])
+	_boss_timer = 0.0
+	_boss_sent = false
+	_queue = WaveBuilder.build(run)
+	if not run.is_mega():
+		show_banner("%s\n%s" % [run.sector_info().name.to_upper(), run.node_info().name])
 	running = true
 
 
@@ -176,13 +184,13 @@ func on_enemy_killed(enemy: Enemy) -> void:
 		Sfx.play("boom")
 		pickups.drop(enemy.position, 20, 0)
 		return
-	if enemy.burst > 0 and not run.is_boss_stage():
+	if enemy.burst > 0 and not _boss_sent:
 		for i in enemy.burst:
 			enemy.fire(Vector2.from_angle(TAU * i / enemy.burst), 150.0, 6.0, enemy.color, "enemy_fire")
 	fx.explosion(enemy.position, enemy.color, int(8 + enemy.radius * 0.6), 220.0)
 	shake(enemy.radius * 0.08)
 	Sfx.play("explode")
-	var drops: float = 1.0 if run.is_boss_stage() else float(run.route_info().drops)
+	var drops: float = 1.0 if _boss_sent else float(run.node_info().drops)
 	var scrap := 1 + int(enemy.radius / 16.0) + (2 if enemy.elite else 0)
 	var repair := 1 if randf() < (0.2 if enemy.elite else 0.035) * drops else 0
 	pickups.drop(enemy.position, int(scrap * drops), repair)
@@ -204,20 +212,26 @@ func _remove_dead() -> void:
 
 
 func _spawn_due() -> void:
-	if run.is_boss_stage():
-		if boss == null and _clock > 2.2 and _clear_timer == 0.0 and _clock < 1000.0:
-			boss = Boss.new()
-			_enemy_layer.add_child(boss)
-			boss.setup_boss(self, run.sector_info().boss)
-			enemies.append(boss)
-			_clock = 1000.0
-		return
 	# Nothing left to fight: bring the next wave forward.
 	if enemies.is_empty() and not _queue.is_empty() and _clock > 2.0:
 		_clock = maxf(_clock, float(_queue[0].time) - 0.4)
 	while not _queue.is_empty() and float(_queue[0].time) <= _clock:
 		var entry: Dictionary = _queue.pop_front()
 		spawn(entry.type, entry.pos, entry.elite, entry.slot_y)
+
+
+## Once the waves are gone: a warning, then the boss that guards this node.
+func _call_boss(delta: float) -> void:
+	if _boss_timer == 0.0:
+		show_banner("WARNING\n%s" % run.node.boss.name)
+		Sfx.play("warning")
+	_boss_timer += delta
+	if _boss_timer > 2.2:
+		_boss_sent = true
+		boss = Boss.new()
+		_enemy_layer.add_child(boss)
+		boss.setup_boss(self, run.node.boss)
+		enemies.append(boss)
 
 
 func _check_end(delta: float) -> void:
@@ -229,7 +243,8 @@ func _check_end(delta: float) -> void:
 		return
 	if player.dead or not enemies.is_empty() or not _queue.is_empty():
 		return
-	if run.is_boss_stage() and _clock < 1000.0:
+	if not _boss_sent:
+		_call_boss(delta)
 		return
 	if _clear_timer == 0.0:
 		bullets.clear_hostile(player.position, 5000.0)

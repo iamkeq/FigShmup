@@ -5,8 +5,10 @@ Save a file under the name below and the game uses it in place of the placeholde
 | File (inside `assets/`) | Notes |
 | --- | --- |
 | `ships/interceptor`, `assault`, `stealth`, `bomber`, `needle`, `drone` | Facing up |
-| `enemies/drone`, `dart`, `swarmer`, `weaver`, `gunner`, `kamikaze`, `mine`, `shield`, `turret`, `bomber`, `asteroid` | Facing down |
-| `bosses/warden`, `scrapjaw`, `tempest`, `dreadnought`, `singularity` | Facing down |
+| `enemies/drone`, `dart`, `swarmer`, `weaver`, `gunner`, `kamikaze`, `mine`, `shield`, `turret`, `bomber`, `asteroid`, `pylon` | Facing down |
+| `bosses/warden`, `gunner_prime`, `scrapjaw`, `broodcarrier`, `tempest`, `bastion`, `longshot`, `dreadnought` | Facing down. Some borrow enemy art until they have their own |
+| `bosses/singularity` | The mega boss, facing down |
+| `map/patrol`, `asteroids`, `elite`, `supply`, `mega` | Map icons |
 | `bullets/interceptor`, `assault`, `stealth`, `bomber`, `needle` | Main shot of each craft, facing up |
 | `bullets/drone`, `bullets/swarm` | Escort drone shots, and the Tactical Bomber's Swarm missiles. Facing up |
 | `bullets/enemy`, `enemy_diamond`, `enemy_fire` | Enemy shots, facing up |

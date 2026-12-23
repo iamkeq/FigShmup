@@ -1,11 +1,17 @@
 class_name Boss
 extends Enemy
-## Sector boss. Cycles through the attack patterns of its current phase.
+## Guards the end of a map node. Cycles through the attack patterns of its
+## current phase. The mega boss is the same thing, only bigger and longer.
 
 const PATTERN_TIME := 5.0
 const REST_TIME := 0.9
+const BEAM_WARNING := 1.0
+const BEAM_TIME := 0.8
+const BEAM_HALF := 26.0
 
 var title := ""
+var mega := false
+var beams: Array[Vector2] = []  # x position, age
 
 var _phases: Array = []
 var _phase := 0
@@ -15,6 +21,8 @@ var _resting := true
 var _shot_timer := 0.0
 var _turn := 0.0
 var _heat := 1.0
+var _guarded: Array = []
+var _pylons: Array[Enemy] = []
 
 
 func setup_boss(owner_world: World, data: Dictionary) -> void:
@@ -25,22 +33,33 @@ func setup_boss(owner_world: World, data: Dictionary) -> void:
 	color = data.color
 	shape = data.shape
 	radius = data.radius
-	hp = data.hp
+	mega = data.get("mega", false)
+	hp = world.run.boss_health()
 	max_hp = hp
-	score = 3000
-	position = Vector2(World.SIZE.x / 2.0, -90)
+	score = 12000 if mega else 1500
+	position = Vector2(World.SIZE.x / 2.0, -60.0 - radius)
 	_phases = data.phases
+	_guarded = data.get("guarded", [])
 	_art_id = "bosses/" + type
-	_heat = 1.05 + world.run.sector * 0.2
+	if Art.strip(_art_id).texture == null and data.has("art"):
+		_art_id = data.art
+	_heat = 1.0 + world.run.sector * 0.12
 
 
 func phase_count() -> int:
 	return _phases.size()
 
 
+func shielded() -> bool:
+	return not _pylons.is_empty()
+
+
 func take_damage(amount: float) -> void:
 	if position.y < 60.0:
 		return  # No free damage while it flies in.
+	if shielded():
+		_flash = maxf(_flash, 0.25)
+		return
 	super(amount)
 	if dead:
 		return
@@ -54,12 +73,31 @@ func take_damage(amount: float) -> void:
 		world.fx.ring(position, color, 420.0)
 		world.shake(8.0)
 		Sfx.play("warning")
+		if _phase in _guarded:
+			_raise_shield()
+
+
+## The boss can't be hurt until these are gone.
+func _raise_shield() -> void:
+	var count := 4 if mega else 2
+	for i in count:
+		var pylon := world.spawn("pylon", position)
+		pylon._spin = TAU * i / count
+		_pylons.append(pylon)
+	world.show_banner("SHIELD UP\nDestroy the pylons")
 
 
 func step(delta: float) -> void:
 	_age += delta
 	_flash = maxf(0.0, _flash - delta * 8.0)
-	var goal := Vector2(World.SIZE.x / 2.0 + sin(_age * 0.6) * 170.0, 135.0 + sin(_age * 1.1) * 18.0)
+	if shielded():
+		_pylons = _pylons.filter(func(p: Variant) -> bool: return is_instance_valid(p) and not p.dead)
+		if not shielded():
+			world.fx.ring(position, color, 300.0)
+			world.shake(6.0)
+	_step_beams(delta)
+	var sway := 95.0 if mega else 170.0
+	var goal := Vector2(World.SIZE.x / 2.0 + sin(_age * 0.6) * sway, (165.0 if mega else 135.0) + sin(_age * 1.1) * 18.0)
 	position = position.move_toward(goal, 130.0 * delta)
 	if position.y > 90.0 and not world.player.dead:
 		_pattern_clock += delta
@@ -80,6 +118,40 @@ func step(delta: float) -> void:
 	if not world.player.dead and position.distance_to(world.player.position) < radius * 0.8 + world.player.hitbox():
 		world.player.hit(contact_damage())
 	queue_redraw()
+
+
+## Beams show where they will land first, then burn that column.
+func _step_beams(delta: float) -> void:
+	var player := world.player
+	for i in range(beams.size() - 1, -1, -1):
+		beams[i].y += delta
+		if beams[i].y > BEAM_WARNING and not player.dead \
+				and absf(player.position.x - beams[i].x) < BEAM_HALF + player.hitbox():
+			player.hit(float(world.run.sector_info().shot_damage) * 1.2)
+		if beams[i].y > BEAM_WARNING + BEAM_TIME:
+			beams.remove_at(i)
+
+
+func _draw() -> void:
+	for beam in beams:
+		var x := beam.x - position.x
+		var top := -position.y
+		if beam.y < BEAM_WARNING:
+			var heat := beam.y / BEAM_WARNING
+			draw_rect(Rect2(x - BEAM_HALF, top, BEAM_HALF * 2.0, World.SIZE.y), Color(1.0, 0.3, 0.4, 0.07 + heat * 0.12))
+			for side: float in [-1.0, 1.0]:
+				draw_line(Vector2(x + BEAM_HALF * side, top), Vector2(x + BEAM_HALF * side, top + World.SIZE.y), Color(1.0, 0.4, 0.5, 0.3 + heat * 0.5), 1.5)
+		else:
+			var width := BEAM_HALF * (1.0 - pow((beam.y - BEAM_WARNING) / BEAM_TIME, 4.0))
+			draw_rect(Rect2(x - width, top, width * 2.0, World.SIZE.y), Color(1.0, 0.35, 0.55, 0.55))
+			draw_rect(Rect2(x - width * 0.45, top, width * 0.9, World.SIZE.y), Color(1.0, 0.92, 0.96))
+	super()
+	if shielded():
+		draw_circle(Vector2.ZERO, radius * 1.25, Color(0.4, 0.8, 1.0, 0.12))
+		draw_arc(Vector2.ZERO, radius * 1.25, 0, TAU, 64, Color(0.5, 0.88, 1.0, 0.7 + sin(_age * 6.0) * 0.2), 3.0, true)
+		for pylon in _pylons:
+			if is_instance_valid(pylon):
+				draw_line(Vector2.ZERO, pylon.position - position, Color(0.5, 0.88, 1.0, 0.25), 2.0)
 
 
 ## Fires one beat of a pattern and returns the seconds until the next beat.
@@ -125,6 +197,24 @@ func _attack_now(pattern: String) -> float:
 			for i in 5:
 				fire(to_player(), 380.0 + i * 38.0, 7.0, Color("ffd0f5"), "enemy_diamond")
 			return 0.62
+		"vortex":
+			_turn += 0.17
+			for i in 3:
+				fire(Vector2.from_angle(_turn + TAU * i / 3.0), 170.0, 6.0, Color("8dfff2"), "enemy_diamond")
+				fire(Vector2.from_angle(-_turn + TAU * i / 3.0), 215.0, 6.0, Color("d98bff"), "enemy_diamond")
+			return 0.19
+		"beams":
+			# One where you are, and more around it.
+			beams.append(Vector2(clampf(world.player.position.x, 40, World.SIZE.x - 40), 0.0))
+			for i in 2 if mega else 1:
+				beams.append(Vector2(randf_range(40, World.SIZE.x - 40), 0.0))
+			return 1.75 if mega else 2.2
+		"swarm":
+			if world.enemies.size() < 14:
+				for i in 4:
+					world.spawn("swarmer", position + Vector2((i - 1.5) * 34.0, radius * 0.6))
+			fire(to_player(), 260.0, 7.0)
+			return 1.2
 		"summon":
 			if world.enemies.size() < 9:
 				for i in 3:

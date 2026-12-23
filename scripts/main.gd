@@ -1,16 +1,17 @@
 extends Node
-## Game flow: title, ship select, then route > stage > upgrade until the run ends.
+## Game flow: title, ship select, then map > node > upgrade until the run ends.
 
 var world: World
 var hud: Hud
 var run: RunState
 
 var _ui: CanvasLayer
-var _menu: MenuScreen
+var _menu: Control
 var _paused := false
 
 
 func _ready() -> void:
+	RenderingServer.set_default_clear_color(Color("05060d"))  # Shows when the screen shakes.
 	world = World.new()
 	world.position = Vector2(340, 0)
 	add_child(world)
@@ -79,68 +80,49 @@ func show_ship_select() -> void:
 
 func start_run(ship_id: String) -> void:
 	run = RunState.new(ship_id)
-	_next_stage()
+	world.preview(run)
+	_show_map()
 
 
-func _next_stage() -> void:
-	if run.is_boss_stage():
-		_begin_stage()
-		return
-	var pool := SectorData.ROUTES.keys()
-	var first: String = pool.pop_at(run.rng.randi_range(0, pool.size() - 1))
-	var second: String = pool.pop_at(run.rng.randi_range(0, pool.size() - 1))
-	var cards: Array[Dictionary] = []
-	for id: String in [first, second]:
-		var route: Dictionary = SectorData.ROUTES[id]
-		cards.append({"id": id, "name": route.name, "color": route.color, "body": route.desc,
-			"art": route.art, "half": 34.0, "shape": EnemyData.ALL.asteroid.shape if id == "asteroids" else Art.ngon(4),
-			"tag": "Stage %d of %d" % [run.stage + 1, SectorData.STAGES_PER_SECTOR], "size": Vector2(290, 330)})
-	_open("PLOT YOUR ROUTE", "Sector %d: %s" % [run.sector + 1, run.sector_info().name], cards, [],
-		func(id: String) -> void:
-			run.route = id
-			_begin_stage())
-
-
-func _begin_stage() -> void:
+func _show_map() -> void:
 	_close()
+	var map := MapScreen.new(run)
+	map.picked.connect(_fly_to, CONNECT_ONE_SHOT)
+	_menu = map
+	_ui.add_child(map)
+
+
+func _fly_to(node: StarMap.MapNode) -> void:
+	_close()
+	run.enter(node)
 	world.start_stage(run)
 
 
 func _on_stage_cleared() -> void:
-	var was_boss := run.is_boss_stage()
-	var lucky := was_boss or run.route == "elite"
-	var no_upgrade := not was_boss and run.route == "supply"
-	if was_boss:
-		run.heal(float(run.stats.hull) * 0.35)
-	elif no_upgrade:
-		run.heal(40.0)
-	if was_boss and run.sector == SectorData.ALL.size() - 1:
+	if run.is_mega():
 		_finish(true)
 		return
-	if no_upgrade:
-		_advance()
+	run.heal(float(run.stats.hull) * RunState.HEAL_PER_NODE)
+	if run.node.type == "supply":
+		run.heal(float(run.stats.hull) * RunState.HEAL_SUPPLY)
+		_show_map()
 		return
 	var cards: Array[Dictionary] = []
-	for upgrade in UpgradeData.roll(run.rng, run.upgrades, 3, lucky):
+	for upgrade in UpgradeData.roll(run.rng, run.upgrades, 3, run.node.type == "elite"):
 		var owned := int(run.upgrades.get(upgrade.id, 0))
 		cards.append({"id": upgrade.id, "name": upgrade.name, "color": UpgradeData.RARITY_COLORS[upgrade.rarity],
 			"tag": "%s   %d / %d" % [UpgradeData.RARITY_NAMES[upgrade.rarity], owned, upgrade.max],
 			"body": upgrade.desc, "upgrade": upgrade, "size": Vector2(260, 280)})
-	_open("BOSS DESTROYED" if was_boss else "STAGE CLEAR", "Choose an upgrade", cards, [], func(id: String) -> void:
+	_open("BOSS DESTROYED", "Choose an upgrade", cards, [], func(id: String) -> void:
 		run.add_upgrade(id)
-		_advance())
-
-
-func _advance() -> void:
-	run.advance()
-	_next_stage()
+		_show_map())
 
 
 func _finish(won: bool) -> void:
 	Save.record(run, won)
 	hud.best_score = Save.read("best_score", 0)
 	var minutes := int(run.time) / 60
-	var summary := "%s cleared all five sectors" % run.ship.name
+	var summary := "%s took down %s" % [run.ship.name, SectorData.MEGA_BOSS.name.capitalize()]
 	if not won:
 		summary = "%s lost in sector %d, %s" % [run.ship.name, run.sector + 1, run.sector_info().name]
 	var options := {"color": UiKit.GOLD if won else UiKit.DANGER, "stats": [["Score", str(run.score)],
@@ -178,9 +160,10 @@ func _resume(id: String) -> void:
 func _open(title: String, subtitle: String, cards: Array[Dictionary], buttons: Array[Array],
 		on_pick: Callable, options := {}) -> void:
 	_close()
-	_menu = MenuScreen.new(title, subtitle, cards, buttons, options)
-	_menu.picked.connect(on_pick, CONNECT_ONE_SHOT)
-	_ui.add_child(_menu)
+	var menu := MenuScreen.new(title, subtitle, cards, buttons, options)
+	menu.picked.connect(on_pick, CONNECT_ONE_SHOT)
+	_menu = menu
+	_ui.add_child(menu)
 
 
 func _close() -> void:

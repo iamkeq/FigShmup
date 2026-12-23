@@ -1,21 +1,21 @@
 class_name WaveBuilder
-## Turns a sector, stage and route into a timed list of enemy spawns.
+## Turns a map node into a timed list of enemy spawns.
 
 const SLOTS := [90.0, 150.0, 210.0]
 
 
 static func build(run: RunState) -> Array[Dictionary]:
 	var rng := run.rng
-	var route := run.route_info()
-	var budget := (46.0 + run.sector * 20.0 + run.stage * 10.0) * float(route.budget)
-	var wave_budget := 6.0 + run.sector * 2.4 + run.stage
+	var info := run.node_info()
+	var budget := (26.0 + run.node.row * 7.0) * float(info.budget)
+	var wave_budget := 6.0 + run.node.row * 1.25
 	var spawns: Array[Dictionary] = []
 	var time := 1.8
 	while budget > 0.0:
 		var spend := minf(budget, wave_budget * rng.randf_range(0.8, 1.25))
 		budget -= spend
-		_wave(rng, run.sector, spend, time, float(route.elite), spawns)
-		if run.route == "asteroids":
+		_wave(rng, run.sector, spend, time, float(info.elite), spawns)
+		if run.node.type == "asteroids":
 			for i in 3 + run.sector:
 				spawns.append(_entry("asteroid", rng.randf_range(40, 560), -40.0, time + rng.randf_range(0, 4)))
 		time += rng.randf_range(3.6, 4.8)
