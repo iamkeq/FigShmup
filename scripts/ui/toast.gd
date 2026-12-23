@@ -38,13 +38,14 @@ func _draw() -> void:
 	var ship: Dictionary = _queue[0].ship
 	var slide := (1.0 - clampf(minf(_age, TIME - _age) * 5.0, 0.0, 1.0)) * 330.0
 	var box := Rect2(BOX.position + Vector2(slide, 0), BOX.size)
-	UiKit.panel(self, box, ship.color, UiKit.PANEL, 0.7)
+	DeckKit.plate(self, box, false)
+	draw_rect(Rect2(box.position + Vector2(0, 8), Vector2(4, box.size.y - 16)), ship.color)
 	var at := box.position + Vector2(52, 46)
 	UiKit.soft_glow(self, at, 46, ship.color)
 	Art.unit(self, ship.art, ship.shape, ship.color, 30.0, at)
 	var left := box.position + Vector2(104, 0)
-	UiKit.text(self, "NEW CRAFT UNLOCKED" if _queue[0].paint == "" else "NEW COLOR UNLOCKED",
-		left + Vector2(0, 32), 12, UiKit.GOLD, 196, HORIZONTAL_ALIGNMENT_LEFT, true)
-	UiKit.text(self, ship.name, left + Vector2(0, 56), 18, Color.WHITE, 196)
+	DeckKit.text(self, "NEW CRAFT UNLOCKED" if _queue[0].paint == "" else "NEW COLOR UNLOCKED",
+		left + Vector2(0, 32), 13, DeckKit.GOLD, 600, 196)
+	DeckKit.text(self, ship.name, left + Vector2(0, 56), 19, Color.WHITE, 700, 196)
 	if _queue[0].paint != "":
-		UiKit.text(self, ShipData.find_paint(_queue[0].paint).name, left + Vector2(0, 77), 14, ship.color, 196)
+		DeckKit.text(self, ShipData.find_paint(_queue[0].paint).name, left + Vector2(0, 77), 14, ship.color, 500, 196)
