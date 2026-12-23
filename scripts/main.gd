@@ -7,6 +7,7 @@ var run: RunState
 
 var _ui: CanvasLayer
 var _menu: Control
+var _toast: Toast
 var _paused := false
 
 
@@ -21,6 +22,11 @@ func _ready() -> void:
 	hud.world = world
 	hud.best_score = Save.read("best_score", 0)
 	_ui.add_child(hud)
+	var top := CanvasLayer.new()
+	top.layer = 2
+	add_child(top)
+	_toast = Toast.new()
+	top.add_child(_toast)
 	world.stage_cleared.connect(_on_stage_cleared)
 	world.player_died.connect(_finish.bind(false))
 	show_title()
@@ -58,30 +64,27 @@ func show_title() -> void:
 
 
 func show_ship_select() -> void:
-	var cards: Array[Dictionary] = []
-	for ship in ShipData.ALL:
-		var stats := ShipData.base_stats(ship)
-		var dps := float(stats.damage) * float(stats.fire_rate) * int(stats.projectiles) + int(stats.drones) * 30.0
-		cards.append({
-			"id": ship.id, "name": ship.name, "color": ship.color, "shape": ship.shape,
-			"art": "ships/" + String(ship.id), "size": Vector2(234, 478),
-			"body_height": 72,
-			"tag": String(ship.role) + ("  (won)" if Save.read("won_" + String(ship.id), false) else ""),
-			"body": ship.desc,
-			"bars": [["Hull", (stats.hull + stats.shield) / 210.0], ["Speed", stats.speed / 430.0], ["Power", dps / 165.0]],
-			"footer": [ship.special_name, ship.special_desc],
-		})
-	_open("CHOOSE YOUR CRAFT", "", cards, [["back", "Back"]], func(id: String) -> void:
-		if id == "back":
-			show_title()
-		else:
-			start_run(id))
+	_close()
+	var menu := ShipSelect.new()
+	menu.launched.connect(start_run, CONNECT_ONE_SHOT)
+	menu.back.connect(show_title, CONNECT_ONE_SHOT)
+	_menu = menu
+	_ui.add_child(menu)
 
 
 func start_run(ship_id: String) -> void:
-	run = RunState.new(ship_id)
+	run = RunState.new(ship_id, -1, Unlocks.chosen_paint(ship_id))
 	world.preview(run)
 	_show_map()
+
+
+## Saves some progress, then announces whatever it unlocked.
+func _progress(record: Callable) -> void:
+	var before := Unlocks.all_open()
+	record.call()
+	for entry in Unlocks.all_open():
+		if not before.has(entry):
+			_toast.push(entry[0], entry[1])
 
 
 func _show_map() -> void:
@@ -95,10 +98,12 @@ func _show_map() -> void:
 func _fly_to(node: StarMap.MapNode) -> void:
 	_close()
 	run.enter(node)
+	_progress(Save.reached.bind(run))
 	world.start_stage(run)
 
 
 func _on_stage_cleared() -> void:
+	_progress(Save.beaten.bind(run))
 	if run.is_mega():
 		_finish(true)
 		return
@@ -119,7 +124,7 @@ func _on_stage_cleared() -> void:
 
 
 func _finish(won: bool) -> void:
-	Save.record(run, won)
+	_progress(Save.record.bind(run, won))
 	hud.best_score = Save.read("best_score", 0)
 	var minutes := int(run.time) / 60
 	var summary := "%s took down %s" % [run.ship.name, SectorData.MEGA_BOSS.name.capitalize()]

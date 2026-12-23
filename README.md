@@ -1,6 +1,6 @@
 # Fig Shmup
 
-A roguelike vertical shoot-em-up made with Godot 4.7. Pick one of five craft, plot a path up a branching map, beat the boss at the end of every node, stack upgrades, and take down the mega boss at the top. When your ship is destroyed, the run is over.
+A roguelike vertical shoot-em-up made with Godot 4.7. Pick a craft (five to start with, five more to unlock), plot a path up a branching map, beat the boss at the end of every node, stack upgrades, and take down the mega boss at the top. When your ship is destroyed, the run is over.
 
 ## Play
 
@@ -14,6 +14,20 @@ Open the folder in Godot 4.7 and press F5.
 | Focus (slow, precise) | Shift | LB |
 | Pause | Esc / P | Start |
 
+## Unlocks
+
+| Craft | Goal |
+|---|---|
+| Recon Fighter | Beat your first boss |
+| Vanguard Cruiser | Reach sector 3 |
+| Drone Assault Ship | Beat the Broodcarrier |
+| Tri-Wing Striker | Reach the mega boss |
+| Prototype Flagship | Destroy the mega boss |
+
+Every craft also has three paint jobs, earned with that craft: Crimson (beat 5 bosses), Toxic (reach the mega boss) and Royal Gold (destroy the mega boss). They change looks only.
+
+## Good to know
+
 Only the small bright dot on your ship can be hit. The shield recharges after 2.5 seconds without damage; the hull does not.
 
 ## Craft
@@ -25,6 +39,11 @@ Only the small bright dot on your ship can be hit. The shield recharges after 2.
 | Heavy Assault | Slow, tough, short-range flak | Aegis Pulse: wipes nearby shots |
 | Plasma Needle | Piercing rail shots | Solar Lance: full-height beam |
 | Tactical Bomber | Homing drones | Swarm: 14 homing missiles |
+| Recon Fighter | Quick, shots curve toward enemies | Signal Jammer: wipes shots and silences enemy guns |
+| Vanguard Cruiser | Tough, wide wall of shots | Bulwark: throws enemy shots back |
+| Drone Assault Ship | Three attack drones, weak gun | Hive Protocol: four extra drones |
+| Tri-Wing Striker | Three-way cannons | Starburst: piercing bolts all around |
+| Prototype Flagship | Exploding plasma shells | Event Horizon: a black hole that eats shots |
 
 ## The map
 
@@ -43,7 +62,8 @@ Every boss you beat also repairs some hull.
 
 | What | File |
 | --- | --- |
-| Craft stats | `scripts/data/ship_data.gd` |
+| Craft stats and paint jobs | `scripts/data/ship_data.gd` |
+| Unlock goals | `scripts/unlocks.gd` (the goal text for a craft is in `ship_data.gd`) |
 | Upgrades | `scripts/data/upgrade_data.gd` |
 | Enemies | `scripts/data/enemy_data.gd` |
 | Sectors, bosses and node types | `scripts/data/sector_data.gd` |
@@ -57,4 +77,5 @@ A bot plays full runs without opening a window:
 
 ```
 godot --headless --path . res://tests/bot_run.tscn -- ship=interceptor runs=3 react=12
+godot --headless --path . res://tests/unlock_check.tscn
 ```

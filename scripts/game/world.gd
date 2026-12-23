@@ -17,6 +17,7 @@ var bullets: Bullets
 var pickups: Pickups
 var fx: Fx
 var boss: Boss
+var jam := 0.0  # Seconds left in which enemies cannot shoot.
 var banner := ""
 var banner_time := 0.0
 
@@ -69,6 +70,7 @@ func start_stage(state: RunState) -> void:
 	player.begin(run)
 	player.visible = true
 	_clock = 0.0
+	jam = 0.0
 	_clear_timer = 0.0
 	_dead_timer = 0.0
 	_boss_timer = 0.0
@@ -92,6 +94,7 @@ func clear() -> void:
 func step(delta: float) -> void:
 	_clock += delta
 	run.time += delta
+	jam = maxf(0.0, jam - delta)
 	banner_time = maxf(0.0, banner_time - delta)
 	player.step(delta)
 	for enemy: Enemy in enemies.duplicate():

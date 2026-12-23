@@ -22,8 +22,8 @@ var rng := RandomNumberGenerator.new()
 var _level: Dictionary = SectorData.ALL[0]
 
 
-func _init(ship_id: String, run_seed := -1) -> void:
-	ship = ShipData.find(ship_id)
+func _init(ship_id: String, run_seed := -1, paint := "") -> void:
+	ship = ShipData.painted(ship_id, paint)
 	if run_seed >= 0:
 		rng.seed = run_seed
 	else:

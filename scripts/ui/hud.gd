@@ -88,7 +88,7 @@ func _draw_ship(run: RunState) -> void:
 	var color: Color = run.ship.color
 	UiKit.panel(self, Rect2(LEFT, 16, WIDE, 112), color)
 	UiKit.soft_glow(self, Vector2(72, 72), 50, color)
-	Art.unit(self, "ships/" + String(run.ship.id), run.ship.shape, color, 34.0, Vector2(72, 72))
+	Art.unit(self, run.ship.art, run.ship.shape, color, 34.0, Vector2(72, 72))
 	UiKit.text(self, run.ship.name, Vector2(126, 68), 20, Color.WHITE, 192)
 	UiKit.text(self, String(run.ship.role).to_upper(), Vector2(126, 92), 12, color, 190, HORIZONTAL_ALIGNMENT_LEFT, true)
 

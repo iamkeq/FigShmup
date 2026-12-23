@@ -4,7 +4,8 @@ Save a file under the name below and the game uses it in place of the placeholde
 
 | File (inside `assets/`) | Notes |
 | --- | --- |
-| `ships/interceptor`, `assault`, `stealth`, `bomber`, `needle`, `drone` | Facing up |
+| `ships/interceptor`, `assault`, `stealth`, `bomber`, `needle`, `recon`, `vanguard`, `dronelord`, `triwing`, `flagship`, `drone` | Facing up |
+| `ships/<craft>_crimson`, `<craft>_toxic`, `<craft>_gold` | Paint jobs. If one is missing, the normal art is used |
 | `enemies/drone`, `dart`, `swarmer`, `weaver`, `gunner`, `kamikaze`, `mine`, `shield`, `turret`, `bomber`, `pylon` | Facing down |
 | `enemies/asteroid`, `asteroid_2`, `asteroid_3` | Picked at random |
 | `bosses/warden`, `gunner_prime`, `scrapjaw`, `broodcarrier`, `tempest`, `bastion`, `longshot`, `dreadnought` | Facing down |

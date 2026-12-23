@@ -68,7 +68,7 @@ class Bar:
 		UiKit.bar(self, Rect2(Vector2.ZERO, size - Vector2(4, 0)), ratio, tint, 10)
 
 
-## All five craft in formation, for the title screen.
+## The five starter craft in formation, for the title screen.
 class LineUp:
 	extends Control
 	var _time := 0.0
@@ -80,12 +80,12 @@ class LineUp:
 	func _draw() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		for i: int in [3, 4, 1, 2, 0]:
-			var ship := ShipData.ALL[i]
+			var ship := ShipData.painted(ShipData.ALL[i].id, Unlocks.chosen_paint(ShipData.ALL[i].id))
 			var slot: Vector2 = [Vector2(0, -8), Vector2(-118, 26), Vector2(118, 26), Vector2(-228, 58), Vector2(228, 58)][i]
 			var at := Vector2(size.x / 2.0, 74) + slot + Vector2(0, sin(_time * 1.7 + i) * 5.0)
 			UiKit.soft_glow(self, at, 76, ship.color)
 			Art.dot(self, at + Vector2(0, 52), randf_range(9, 14), Color(ship.color, 0.55))
-			Art.unit(self, "ships/" + String(ship.id), ship.shape, ship.color, 50.0 if i == 0 else 40.0, at)
+			Art.unit(self, ship.art, ship.shape, ship.color, 50.0 if i == 0 else 40.0, at)
 
 
 ## options: dim (0..1), lineup (bool), stats ([[label, value], ...]), color, big (bool)

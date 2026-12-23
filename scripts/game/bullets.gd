@@ -7,7 +7,8 @@ extends Node2D
 ## Drawn height of each shot's art, as a multiple of its collision radius.
 const ART_SCALE := {
 	"interceptor": 8.0, "assault": 6.5, "stealth": 3.4, "bomber": 5.6, "needle": 9.0,
-	"drone": 7.0, "swarm": 7.0, "enemy": 4.6, "enemy_diamond": 6.0, "enemy_fire": 4.6,
+	"drone": 7.0,
+	"vanguard": 8.0, "recon": 3.8, "triwing": 7.0, "flagship": 6.5, "dronelord": 5.6, "swarm": 7.0, "enemy": 4.6, "enemy_diamond": 6.0, "enemy_fire": 4.6,
 }
 
 
@@ -126,6 +127,9 @@ func _step_hostile(delta: float) -> void:
 			continue
 		if not player.dead:
 			var distance := shot.pos.distance_to(player.position)
+			if player.bulwark > 0.0 and distance < player.bulwark_reach() + shot.radius:
+				player.throw_back(shot.pos)
+				continue
 			if distance < shot.radius * 0.75 + player.hitbox():
 				if player.hit(shot.damage):
 					continue

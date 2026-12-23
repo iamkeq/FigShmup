@@ -172,6 +172,8 @@ func _draw() -> void:
 
 ## Fires one beat of a pattern and returns the seconds until the next beat.
 func _attack_now(pattern: String) -> float:
+	if world.jam > 0.0:
+		return 0.3
 	var pace := 1.0 + world.run.sector * 0.07
 	match pattern:
 		"fan":

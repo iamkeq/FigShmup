@@ -1,6 +1,6 @@
 class_name Player
 extends Node2D
-## The player's craft: movement, guns, drones, shield and the five specials.
+## The player's craft: movement, guns, drones, shield and the specials.
 
 const SHIELD_DELAY := 2.5
 const DASH_TIME := 0.18
@@ -11,6 +11,7 @@ var color := Color.WHITE
 var shield := 0.0
 var special_timer := 0.0
 var dead := false
+var bulwark := 0.0  # Seconds left of throwing shots back.
 ## The bot test sets this to a function returning move, fire, focus and special.
 var control := Callable()
 
@@ -21,6 +22,11 @@ var _since_hit := 10.0
 var _overdrive := 0.0
 var _beam := 0.0
 var _dash := 0.0
+var _hive := 0.0
+var _starburst := 0.0
+var _starburst_shots := 0
+var _well := 0.0
+var _well_at := Vector2.ZERO
 var _dash_direction := Vector2.UP
 var _focus := false
 var _flash := 0.0
@@ -43,6 +49,10 @@ func begin(state: RunState) -> void:
 	_beam = 0.0
 	_dash = 0.0
 	_fire_timer = 0.0
+	bulwark = 0.0
+	_hive = 0.0
+	_starburst = 0.0
+	_well = 0.0
 
 
 func hitbox() -> float:
@@ -57,6 +67,8 @@ func step(delta: float) -> void:
 	_invulnerable = maxf(0.0, _invulnerable - delta)
 	_flash = maxf(0.0, _flash - delta * 5.0)
 	_overdrive = maxf(0.0, _overdrive - delta)
+	bulwark = maxf(0.0, bulwark - delta)
+	_hive = maxf(0.0, _hive - delta)
 	special_timer = maxf(0.0, special_timer - delta)
 	if _since_hit > SHIELD_DELAY:
 		shield = minf(run.stats.shield, shield + float(run.stats.shield_regen) * delta)
@@ -72,6 +84,10 @@ func step(delta: float) -> void:
 		_use_special(input.move)
 	if _beam > 0.0:
 		_burn(delta)
+	if _starburst > 0.0:
+		_spin_out(delta)
+	if _well > 0.0:
+		_pull_in(delta)
 	queue_redraw()
 
 
@@ -154,7 +170,7 @@ func _fire_guns() -> void:
 			for side: float in [-1.0, 1.0]:
 				_shoot(position + Vector2(side * 16, 0), side * (0.4 + 0.3 * i), float(stats.damage) * 0.5)
 		Sfx.play("shoot")
-	var drones: int = stats.drones
+	var drones := _drone_count()
 	if drones > 0 and _drone_timer <= 0.0:
 		_drone_timer = 0.3
 		for i in drones:
@@ -169,6 +185,10 @@ func _shoot(from: Vector2, angle: float, damage: float) -> void:
 	var stats := run.stats
 	world.bullets.add_friendly(from, Vector2.UP.rotated(angle) * float(stats.bullet_speed),
 		stats.bullet_radius, damage, stats.range, color, stats.pierce, stats.homing, run.ship.id)
+
+
+func _drone_count() -> int:
+	return int(run.stats.drones) + (4 if _hive > 0.0 else 0)
 
 
 func _drone_offset(index: int, count: int) -> Vector2:
@@ -200,11 +220,64 @@ func _use_special(direction: Vector2) -> void:
 			_invulnerable = maxf(_invulnerable, 1.2)
 		"beam":
 			_beam = 1.6
+		"jam":
+			world.jam = 3.0 * power
+			world.bullets.clear_hostile(position, 5000.0)
+			world.fx.ring(position, color, 620.0)
+		"bulwark":
+			bulwark = 3.0 * power
+			shield = run.stats.shield
+			world.fx.ring(position, color, 120.0)
+		"hive":
+			_hive = 7.0 * power
+			world.fx.ring(position, color, 110.0)
+		"starburst":
+			_starburst = 1.2
+			_starburst_shots = 24
+		"well":
+			_well = 2.6
+			_well_at = Vector2(position.x, maxf(130.0, position.y - 270.0))
 		"swarm":
 			for i in 14:
 				var angle := lerpf(-1.3, 1.3, i / 13.0)
 				world.bullets.add_friendly(position, Vector2.UP.rotated(angle) * 460.0, 6.0,
 					42.0 * _special_damage(), 1500.0, Color("ffb35c"), 0, 7.0, "swarm")
+
+
+func bulwark_reach() -> float:
+	return float(run.stats.size) * 1.9
+
+
+## Turns an enemy shot that touched the Bulwark into one of ours.
+func throw_back(at: Vector2) -> void:
+	var target := world.nearest_enemy(at)
+	var aim := (target.position - at).normalized() if target != null else Vector2.UP
+	world.bullets.add_friendly(at, aim * 820.0, 6.0, 32.0 * _special_damage(), 1200.0, color, 0, 3.0, "vanguard")
+
+
+func _spin_out(delta: float) -> void:
+	_starburst -= delta
+	while _starburst_shots > 0 and _starburst < _starburst_shots * 0.05:
+		_starburst_shots -= 1
+		for arm in 3:
+			world.bullets.add_friendly(position, Vector2.from_angle(_starburst_shots * 0.27 + TAU * arm / 3.0) * 620.0, 5.0,
+				24.0 * _special_damage(), 900.0, color, 2, 0.0, "triwing")
+
+
+func _pull_in(delta: float) -> void:
+	_well -= delta
+	world.bullets.clear_hostile(_well_at, 120.0)
+	world.damage_area(_well_at, 130.0, 110.0 * _special_damage() * delta)
+	for enemy in world.enemies:
+		if not enemy is Boss and enemy.position.distance_to(_well_at) < 260.0:
+			enemy.position = enemy.position.move_toward(_well_at, 190.0 * delta)
+	if _well <= 0.0:
+		world.damage_area(_well_at, 210.0, 280.0 * _special_damage())
+		world.bullets.clear_hostile(_well_at, 210.0)
+		world.fx.explosion(_well_at, color, 60, 420.0)
+		world.fx.ring(_well_at, color, 210.0)
+		world.shake(9.0)
+		Sfx.play("boom")
 
 
 func _burn(delta: float) -> void:
@@ -223,6 +296,17 @@ func _draw() -> void:
 		var pulse := 1.0 + sin(_age * 60.0) * 0.12
 		draw_rect(Rect2(-22 * pulse, -position.y, 44 * pulse, position.y - 20), Color(color, 0.35))
 		draw_rect(Rect2(-9 * pulse, -position.y, 18 * pulse, position.y - 20), Color.WHITE)
+	if _well > 0.0:
+		var at := _well_at - position
+		var grow := minf(1.0, (2.6 - _well) * 4.0)
+		_aura("fx/charge", at, 135.0 * grow, 0.7)
+		draw_circle(at, 46.0 * grow, Color(0.01, 0.01, 0.03))
+		draw_arc(at, 48.0 * grow, 0, TAU, 48, Color(color, 0.9), 3.0, true)
+		for i in 3:
+			draw_arc(at, (66.0 + i * 22.0) * grow, _age * (5.0 - i), _age * (5.0 - i) + 3.6, 32, Color(0.6, 0.8, 1.0, 0.5 - i * 0.13), 3.0, true)
+	if bulwark > 0.0:
+		draw_circle(Vector2.ZERO, bulwark_reach(), Color(color, 0.16))
+		draw_arc(Vector2.ZERO, bulwark_reach(), 0, TAU, 48, Color(color.lightened(0.35), minf(1.0, bulwark * 2.0)), 4.0, true)
 	var size: float = run.stats.size
 	if _overdrive > 0.0:
 		_aura("fx/charge", Vector2.ZERO, size * 2.6, 0.55)
@@ -232,9 +316,9 @@ func _draw() -> void:
 		var strength := shield / maxf(1.0, float(run.stats.shield))
 		draw_arc(Vector2.ZERO, size * 1.35, 0, TAU, 40, Color(0.5, 0.85, 1.0, 0.15 + strength * 0.35), 2.0, true)
 	var blink := _invulnerable > 0.0 and fmod(_age, 0.14) < 0.07
-	Art.unit(self, "ships/" + String(run.ship.id), run.ship.shape,
+	Art.unit(self, run.ship.art, run.ship.shape,
 		Color(color, 0.45) if blink else color, size, Vector2.ZERO, _flash)
-	var drones: int = run.stats.drones
+	var drones := _drone_count()
 	for i in drones:
 		Art.unit(self, "ships/drone", Art.ngon(4), Color("ffe45c"), 10.0, _drone_offset(i, drones))
 	if _dash > 0.0 or (_invulnerable > 0.0 and run.ship.special == "dash" and special_ratio() < 0.12):

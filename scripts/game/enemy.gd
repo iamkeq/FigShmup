@@ -124,6 +124,8 @@ func take_damage(amount: float) -> void:
 
 func fire(direction: Vector2, shot_speed: float, shot_radius := 6.0, tint := Color("ff5c8a"),
 		art := "enemy") -> void:
+	if world.jam > 0.0:
+		return
 	world.bullets.add_hostile(position, direction * shot_speed, shot_radius,
 		world.run.sector_info().shot_damage, tint, art)
 
