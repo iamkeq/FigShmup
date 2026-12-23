@@ -30,12 +30,12 @@ static var ALL: Array[Dictionary] = [
 
 ## Routes offered before each normal stage.
 const ROUTES := {
-	"patrol": {"name": "Patrol Route", "desc": "A standard fight.\n\nReward: choose 1 of 3 upgrades.",
+	"patrol": {"art": "enemies/drone", "name": "Patrol Route", "desc": "A standard fight.\n\nReward: choose 1 of 3 upgrades.",
 		"color": Color("4fd8ff"), "budget": 1.0, "elite": 0.0, "drops": 1.0},
-	"asteroids": {"name": "Asteroid Field", "desc": "Drifting rocks between the enemies, and twice the pickups.\n\nReward: choose 1 of 3 upgrades.",
+	"asteroids": {"art": "enemies/asteroid", "name": "Asteroid Field", "desc": "Drifting rocks between the enemies, and twice the pickups.\n\nReward: choose 1 of 3 upgrades.",
 		"color": Color("d0b48c"), "budget": 0.85, "elite": 0.0, "drops": 2.0},
-	"elite": {"name": "Elite Hunt", "desc": "Tougher elite enemies join in.\n\nReward: upgrades are Rare or better.",
+	"elite": {"art": "enemies/kamikaze", "name": "Elite Hunt", "desc": "Tougher elite enemies join in.\n\nReward: upgrades are Rare or better.",
 		"color": Color("ff7ad9"), "budget": 1.1, "elite": 0.3, "drops": 1.0},
-	"supply": {"name": "Supply Run", "desc": "A short, light fight.\n\nReward: repairs 40 hull, but no upgrade.",
+	"supply": {"art": "pickups/repair", "name": "Supply Run", "desc": "A short, light fight.\n\nReward: repairs 40 hull, but no upgrade.",
 		"color": Color("6dffb0"), "budget": 0.5, "elite": 0.0, "drops": 1.5},
 }

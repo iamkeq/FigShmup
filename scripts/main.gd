@@ -53,7 +53,7 @@ func show_title() -> void:
 		if id == "play":
 			show_ship_select()
 		else:
-			get_tree().quit(), 0.55)
+			get_tree().quit(), {"dim": 0.5, "lineup": true, "big": true})
 
 
 func show_ship_select() -> void:
@@ -63,11 +63,12 @@ func show_ship_select() -> void:
 		var dps := float(stats.damage) * float(stats.fire_rate) * int(stats.projectiles) + int(stats.drones) * 30.0
 		cards.append({
 			"id": ship.id, "name": ship.name, "color": ship.color, "shape": ship.shape,
-			"art": "ships/" + String(ship.id), "size": Vector2(234, 440),
+			"art": "ships/" + String(ship.id), "size": Vector2(234, 478),
+			"body_height": 72,
 			"tag": String(ship.role) + ("  (won)" if Save.read("won_" + String(ship.id), false) else ""),
 			"body": ship.desc,
 			"bars": [["Hull", (stats.hull + stats.shield) / 210.0], ["Speed", stats.speed / 430.0], ["Power", dps / 165.0]],
-			"footer": "%s: %s" % [ship.special_name, ship.special_desc],
+			"footer": [ship.special_name, ship.special_desc],
 		})
 	_open("CHOOSE YOUR CRAFT", "", cards, [["back", "Back"]], func(id: String) -> void:
 		if id == "back":
@@ -92,7 +93,8 @@ func _next_stage() -> void:
 	for id: String in [first, second]:
 		var route: Dictionary = SectorData.ROUTES[id]
 		cards.append({"id": id, "name": route.name, "color": route.color, "body": route.desc,
-			"tag": "Stage %d of %d" % [run.stage + 1, SectorData.STAGES_PER_SECTOR], "size": Vector2(270, 210)})
+			"art": route.art, "half": 34.0, "shape": EnemyData.ALL.asteroid.shape if id == "asteroids" else Art.ngon(4),
+			"tag": "Stage %d of %d" % [run.stage + 1, SectorData.STAGES_PER_SECTOR], "size": Vector2(290, 330)})
 	_open("PLOT YOUR ROUTE", "Sector %d: %s" % [run.sector + 1, run.sector_info().name], cards, [],
 		func(id: String) -> void:
 			run.route = id
@@ -121,13 +123,9 @@ func _on_stage_cleared() -> void:
 	var cards: Array[Dictionary] = []
 	for upgrade in UpgradeData.roll(run.rng, run.upgrades, 3, lucky):
 		var owned := int(run.upgrades.get(upgrade.id, 0))
-		var letters := ""
-		for word: String in String(upgrade.name).split(" "):
-			letters += word[0]
 		cards.append({"id": upgrade.id, "name": upgrade.name, "color": UpgradeData.RARITY_COLORS[upgrade.rarity],
 			"tag": "%s   %d / %d" % [UpgradeData.RARITY_NAMES[upgrade.rarity], owned, upgrade.max],
-			"body": upgrade.desc, "shape": Art.ngon(6), "letters": letters,
-			"art": "upgrades/" + String(upgrade.id), "size": Vector2(260, 270)})
+			"body": upgrade.desc, "upgrade": upgrade, "size": Vector2(260, 280)})
 	_open("BOSS DESTROYED" if was_boss else "STAGE CLEAR", "Choose an upgrade", cards, [], func(id: String) -> void:
 		run.add_upgrade(id)
 		_advance())
@@ -142,12 +140,14 @@ func _finish(won: bool) -> void:
 	Save.record(run, won)
 	hud.best_score = Save.read("best_score", 0)
 	var minutes := int(run.time) / 60
-	var summary := "%s   |   Score %d   |   %d kills   |   %d:%02d" % [
-		run.ship.name, run.score, run.kills, minutes, int(run.time) % 60]
+	var summary := "%s cleared all five sectors" % run.ship.name
 	if not won:
-		summary = "Lost in sector %d, %s\n" % [run.sector + 1, run.sector_info().name] + summary
-	_open("SECTOR FIVE CLEARED, YOU WIN" if won else "SHIP DESTROYED", summary, [],
-		[["again", "Fly again"], ["ships", "Change craft"], ["title", "Title screen"]], _after_run)
+		summary = "%s lost in sector %d, %s" % [run.ship.name, run.sector + 1, run.sector_info().name]
+	var options := {"color": UiKit.GOLD if won else UiKit.DANGER, "stats": [["Score", str(run.score)],
+		["Kills", str(run.kills)], ["Time", "%d:%02d" % [minutes, int(run.time) % 60]],
+		["Upgrades", str(run.upgrades.values().reduce(func(a: int, b: int) -> int: return a + b, 0))]]}
+	_open("YOU WIN" if won else "SHIP DESTROYED", summary, [],
+		[["again", "Fly again"], ["ships", "Change craft"], ["title", "Title screen"]], _after_run, options)
 
 
 func _after_run(id: String) -> void:
@@ -163,7 +163,7 @@ func _after_run(id: String) -> void:
 func _pause() -> void:
 	_paused = true
 	world.running = false
-	_open("PAUSED", "", [], [["resume", "Resume"], ["title", "Abandon run"]], _resume, 0.6)
+	_open("PAUSED", "", [], [["resume", "Resume"], ["title", "Abandon run"]], _resume, {"dim": 0.6})
 
 
 func _resume(id: String) -> void:
@@ -176,9 +176,9 @@ func _resume(id: String) -> void:
 
 
 func _open(title: String, subtitle: String, cards: Array[Dictionary], buttons: Array[Array],
-		on_pick: Callable, dim := 0.82) -> void:
+		on_pick: Callable, options := {}) -> void:
 	_close()
-	_menu = MenuScreen.new(title, subtitle, cards, buttons, dim)
+	_menu = MenuScreen.new(title, subtitle, cards, buttons, options)
 	_menu.picked.connect(on_pick, CONNECT_ONE_SHOT)
 	_ui.add_child(_menu)
 

@@ -14,7 +14,7 @@ Save a file under the name below and the game uses it in place of the placeholde
 | `fx/dash`, `fx/charge` | Glow around the ship during Phase Dash, Overdrive and Solar Lance |
 | `pickups/scrap`, `pickups/repair` | |
 | `backgrounds/sector_1` to `sector_5` | Tiles vertically |
-| `upgrades/<id>` | Ids are in `scripts/data/upgrade_data.gd` |
+| `upgrades/<id>` | Square icons. Ids are in `scripts/data/upgrade_data.gd` |
 | `audio/shoot`, `hit`, `explode`, `boom`, `hurt`, `pickup`, `special`, `select`, `warning`, `music` | |
 
 For an animation, save the frames side by side in one image with no gaps and add `_strip<count>` to the name, such as `enemies/gunner_strip5.png`. This works for ships, enemies and bosses. Delete the `_strip` file if you go back to a single image.

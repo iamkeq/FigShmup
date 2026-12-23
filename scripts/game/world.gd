@@ -7,6 +7,7 @@ signal stage_cleared
 signal player_died
 
 const SIZE := Vector2(600, 720)
+const BANNER_TIME := 2.4
 
 var run: RunState
 var running := false
@@ -100,7 +101,7 @@ func step(delta: float) -> void:
 
 func show_banner(text: String) -> void:
 	banner = text
-	banner_time = 2.4
+	banner_time = BANNER_TIME
 
 
 func shake(amount: float) -> void:

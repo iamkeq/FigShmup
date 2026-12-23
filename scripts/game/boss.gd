@@ -34,6 +34,10 @@ func setup_boss(owner_world: World, data: Dictionary) -> void:
 	_heat = 1.05 + world.run.sector * 0.2
 
 
+func phase_count() -> int:
+	return _phases.size()
+
+
 func take_damage(amount: float) -> void:
 	if position.y < 60.0:
 		return  # No free damage while it flies in.
