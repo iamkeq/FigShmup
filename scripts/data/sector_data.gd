@@ -10,9 +10,9 @@ const ROWS_PER_SECTOR := 2
 const ALL: Array[Dictionary] = [
 	{"name": "Outer Relay", "color": Color("1c3f66"), "hp": 1.0, "shot_damage": 14.0},
 	{"name": "Rust Belt", "color": Color("5a3420"), "hp": 1.35, "shot_damage": 17.0, "shade": Color(0.8, 0.73, 0.68)},
-	{"name": "Ion Nebula", "color": Color("4a2070"), "hp": 1.75, "shot_damage": 20.0},
-	{"name": "Dreadnought Yards", "color": Color("5c1f33"), "hp": 2.25, "shot_damage": 23.0},
-	{"name": "The Singularity", "color": Color("0d5a55"), "hp": 2.8, "shot_damage": 26.0},
+	{"name": "Ion Nebula", "color": Color("4a2070"), "hp": 1.75, "shot_damage": 20.0, "shade": Color(0.74, 0.74, 0.8)},
+	{"name": "Dreadnought Yards", "color": Color("5c1f33"), "hp": 2.25, "shot_damage": 23.0, "shade": Color(0.78, 0.72, 0.74)},
+	{"name": "The Singularity", "color": Color("0d5a55"), "hp": 2.8, "shot_damage": 26.0, "shade": Color(0.74, 0.78, 0.8)},
 ]
 
 ## Health of a boss with "hp" 1.0 on each row of the map.
