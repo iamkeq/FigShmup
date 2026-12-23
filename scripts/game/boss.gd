@@ -89,17 +89,17 @@ func _attack_now(pattern: String) -> float:
 		"ring":
 			_turn += 0.13
 			for i in 20:
-				fire(Vector2.from_angle(TAU * i / 20.0 + _turn), 175.0 * pace, 7.0, Color("ff9d5c"))
+				fire(Vector2.from_angle(TAU * i / 20.0 + _turn), 175.0 * pace, 7.0, Color("ff9d5c"), "enemy_fire")
 			return 0.95
 		"spiral":
 			_turn += 0.23
 			for i in 3:
-				fire(Vector2.from_angle(_turn + TAU * i / 3.0), 185.0 * pace, 6.0, Color("d98bff"))
+				fire(Vector2.from_angle(_turn + TAU * i / 3.0), 185.0 * pace, 6.0, Color("d98bff"), "enemy_diamond")
 			return 0.09
 		"cross":
 			_turn += 0.055
 			for i in 4:
-				fire(Vector2.from_angle(_turn + TAU * i / 4.0), 260.0, 6.0, Color("ff7be5"))
+				fire(Vector2.from_angle(_turn + TAU * i / 4.0), 260.0, 6.0, Color("ff7be5"), "enemy_diamond")
 				fire(Vector2.from_angle(-_turn * 0.7 + TAU * i / 4.0), 150.0, 6.0, Color("ffb35c"))
 			return 0.17
 		"wall":
@@ -109,17 +109,17 @@ func _attack_now(pattern: String) -> float:
 			while x < World.SIZE.x:
 				if absf(x - gap) > 62.0:
 					world.bullets.add_hostile(Vector2(x, -10), Vector2(0, 190), 7.0,
-						world.run.sector_info().shot_damage, Color("ffd45c"))
+						world.run.sector_info().shot_damage, Color("ffd45c"), "enemy_fire")
 				x += 32.0
 			return 1.7
 		"rain":
 			world.bullets.add_hostile(Vector2(randf_range(0, World.SIZE.x), -10),
 				Vector2(randf_range(-35, 35), randf_range(170, 270)), 7.0,
-				world.run.sector_info().shot_damage, Color("ffa05c"))
+				world.run.sector_info().shot_damage, Color("ffa05c"), "enemy_fire")
 			return 0.085
 		"lance":
 			for i in 5:
-				fire(to_player(), 380.0 + i * 38.0, 7.0, Color("ffd0f5"))
+				fire(to_player(), 380.0 + i * 38.0, 7.0, Color("ffd0f5"), "enemy_diamond")
 			return 0.62
 		"summon":
 			if world.enemies.size() < 9:

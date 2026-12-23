@@ -162,13 +162,13 @@ func _fire_guns() -> void:
 			var target := world.nearest_enemy(from)
 			var aim := (target.position - from).normalized() if target != null else Vector2.UP
 			world.bullets.add_friendly(from, aim * 720.0, 4.0, 9.0 * run.damage_scale(), 900.0,
-				Color("fff3a8"), int(stats.pierce), 4.0)
+				Color("fff3a8"), int(stats.pierce), 4.0, "drone")
 
 
 func _shoot(from: Vector2, angle: float, damage: float) -> void:
 	var stats := run.stats
 	world.bullets.add_friendly(from, Vector2.UP.rotated(angle) * float(stats.bullet_speed),
-		stats.bullet_radius, damage, stats.range, color, stats.pierce, stats.homing)
+		stats.bullet_radius, damage, stats.range, color, stats.pierce, stats.homing, run.ship.id)
 
 
 func _drone_offset(index: int, count: int) -> Vector2:
@@ -204,7 +204,7 @@ func _use_special(direction: Vector2) -> void:
 			for i in 14:
 				var angle := lerpf(-1.3, 1.3, i / 13.0)
 				world.bullets.add_friendly(position, Vector2.UP.rotated(angle) * 460.0, 6.0,
-					42.0 * _special_damage(), 1500.0, Color("ffb35c"), 0, 7.0)
+					42.0 * _special_damage(), 1500.0, Color("ffb35c"), 0, 7.0, "swarm")
 
 
 func _burn(delta: float) -> void:
@@ -224,6 +224,8 @@ func _draw() -> void:
 		draw_rect(Rect2(-22 * pulse, -position.y, 44 * pulse, position.y - 20), Color(color, 0.35))
 		draw_rect(Rect2(-9 * pulse, -position.y, 18 * pulse, position.y - 20), Color.WHITE)
 	var size: float = run.stats.size
+	if _overdrive > 0.0:
+		_aura("fx/charge", Vector2.ZERO, size * 2.6, 0.55)
 	var flame := size * randf_range(0.5, 0.9)
 	Art.dot(self, Vector2(0, size * 1.05), flame * 0.6, Color("ff9d4a") if _overdrive <= 0.0 else Color("ff4fd8"))
 	if shield > 1.0:
@@ -235,6 +237,19 @@ func _draw() -> void:
 	var drones: int = run.stats.drones
 	for i in drones:
 		Art.unit(self, "ships/drone", Art.ngon(4), Color("ffe45c"), 10.0, _drone_offset(i, drones))
+	if _dash > 0.0 or (_invulnerable > 0.0 and run.ship.special == "dash" and special_ratio() < 0.12):
+		_aura("fx/dash", Vector2.ZERO, size * 2.8, 0.6)
+	if _beam > 0.0:
+		_aura("fx/charge", Vector2(0, -size), size * 1.7, 1.0)
 	# The part that can actually be hit.
 	draw_circle(Vector2.ZERO, hitbox() + 1.5, Color(0, 0, 0, 0.8))
 	draw_circle(Vector2.ZERO, hitbox(), Color.WHITE if _focus else Color(color.lightened(0.6), 0.85))
+
+
+func _aura(id: String, at: Vector2, half: float, alpha: float) -> void:
+	var tex := Art.texture(id)
+	if tex == null:
+		return
+	draw_set_transform(at, _age * 5.0)
+	draw_texture_rect(tex, Rect2(-half, -half, half * 2.0, half * 2.0), false, Color(1, 1, 1, alpha))
+	draw_set_transform(Vector2.ZERO)

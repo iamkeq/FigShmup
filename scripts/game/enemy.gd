@@ -96,9 +96,10 @@ func take_damage(amount: float) -> void:
 		world.on_enemy_killed(self)
 
 
-func fire(direction: Vector2, shot_speed: float, shot_radius := 6.0, tint := Color("ff5c8a")) -> void:
+func fire(direction: Vector2, shot_speed: float, shot_radius := 6.0, tint := Color("ff5c8a"),
+		art := "enemy") -> void:
 	world.bullets.add_hostile(position, direction * shot_speed, shot_radius,
-		world.run.sector_info().shot_damage, tint)
+		world.run.sector_info().shot_damage, tint, art)
 
 
 func to_player() -> Vector2:
@@ -152,7 +153,7 @@ func _hover(delta: float) -> void:
 				_fire_timer = _fire_gap
 				_spin += 0.42
 				for i in 2:
-					fire(Vector2.from_angle(_spin + PI * i), 170.0, 6.0, Color("d98bff"))
+					fire(Vector2.from_angle(_spin + PI * i), 170.0, 6.0, Color("d98bff"), "enemy_diamond")
 		"fan":
 			if _fire_timer <= 0.0:
 				_fire_timer = _fire_gap
@@ -164,7 +165,7 @@ func _hover(delta: float) -> void:
 			if _fire_timer <= 0.0:
 				_fire_timer = _fire_gap
 				for i in 3:
-					fire(_aim, 520.0 + i * 45.0, 6.0, Color("ffd0f5"))
+					fire(_aim, 520.0 + i * 45.0, 6.0, Color("ffd0f5"), "enemy_diamond")
 		"launch":
 			if _fire_timer <= 0.0:
 				_fire_timer = _fire_gap

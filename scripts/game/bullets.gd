@@ -4,7 +4,15 @@ extends Node2D
 ## because hundreds of separate nodes would be far slower.
 
 
+## Drawn height of each shot's art, as a multiple of its collision radius.
+const ART_SCALE := {
+	"interceptor": 8.0, "assault": 6.5, "stealth": 3.4, "bomber": 5.6, "needle": 9.0,
+	"drone": 7.0, "swarm": 7.0, "enemy": 4.6, "enemy_diamond": 6.0, "enemy_fire": 4.6,
+}
+
+
 class Shot:
+	var art := ""
 	var pos: Vector2
 	var vel: Vector2
 	var radius := 5.0
@@ -22,9 +30,14 @@ var friendly: Array[Shot] = []
 var hostile: Array[Shot] = []
 
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
 func add_friendly(pos: Vector2, vel: Vector2, radius: float, damage: float, reach: float,
-		color: Color, pierce := 0, homing := 0.0) -> void:
+		color: Color, pierce := 0, homing := 0.0, art := "") -> void:
 	var shot := Shot.new()
+	shot.art = art
 	shot.pos = pos
 	shot.vel = vel
 	shot.radius = radius
@@ -36,8 +49,10 @@ func add_friendly(pos: Vector2, vel: Vector2, radius: float, damage: float, reac
 	friendly.append(shot)
 
 
-func add_hostile(pos: Vector2, vel: Vector2, radius: float, damage: float, color: Color) -> void:
+func add_hostile(pos: Vector2, vel: Vector2, radius: float, damage: float, color: Color,
+		art := "enemy") -> void:
 	var shot := Shot.new()
+	shot.art = art
 	shot.pos = pos
 	shot.vel = vel
 	shot.radius = radius
@@ -89,6 +104,7 @@ func _step_friendly(delta: float) -> void:
 			if shot.hit_ids.has(enemy.get_instance_id()):
 				continue
 			world.fx.spark(closest, shot.color)
+			world.fx.impact(closest)
 			world.shot_hit(enemy, shot.damage)
 			if shot.pierce <= 0:
 				shot.life = 0.0
@@ -122,26 +138,24 @@ func _step_hostile(delta: float) -> void:
 
 
 func _draw() -> void:
-	var tex := Art.texture("bullets/player")
 	for shot in friendly:
-		if tex != null:
-			_sprite(tex, shot, shot.radius * 2.4)
-		else:
+		if not _sprite(shot):
 			var tail := shot.vel.normalized() * shot.radius * 2.6
 			draw_line(shot.pos - tail, shot.pos + tail, Color(shot.color, 0.75), shot.radius)
-	tex = Art.texture("bullets/enemy")
 	for shot in hostile:
-		if tex != null:
-			_sprite(tex, shot, shot.radius * 1.6)
-		else:
+		if not _sprite(shot):
 			Art.dot(self, shot.pos, shot.radius * 1.9, shot.color)
-	if tex == null:
-		for shot in hostile:
 			Art.dot(self, shot.pos, shot.radius * 0.95, Color.WHITE)
-	draw_set_transform(Vector2.ZERO)
 
 
-## Shot art is drawn facing up.
-func _sprite(tex: Texture2D, shot: Shot, half: float) -> void:
+## Draws a shot's art, pointing the way it flies. Returns false if it has none.
+func _sprite(shot: Shot) -> bool:
+	var tex := Art.texture("bullets/" + shot.art)
+	if tex == null:
+		return false
+	var height := shot.radius * float(ART_SCALE.get(shot.art, 4.0))
+	var box := Vector2(height * tex.get_width() / tex.get_height(), height)
 	draw_set_transform(shot.pos, shot.vel.angle() + PI / 2.0)
-	draw_texture_rect(tex, Rect2(-half, -half, half * 2, half * 2), false)
+	draw_texture_rect(tex, Rect2(-box * 0.5, box), false)
+	draw_set_transform(Vector2.ZERO)
+	return true

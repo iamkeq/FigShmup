@@ -7,7 +7,11 @@ Save a file under the name below and the game uses it in place of the placeholde
 | `ships/interceptor`, `assault`, `stealth`, `bomber`, `needle`, `drone` | Facing up |
 | `enemies/drone`, `weaver`, `gunner`, `rammer`, `spinner`, `sniper`, `carrier`, `asteroid` | Facing down |
 | `bosses/warden`, `scrapjaw`, `tempest`, `dreadnought`, `singularity` | Facing down |
-| `bullets/player`, `bullets/enemy` | Square, facing up |
+| `bullets/interceptor`, `assault`, `stealth`, `bomber`, `needle` | Main shot of each craft, facing up |
+| `bullets/drone`, `bullets/swarm` | Escort drone shots, and the Tactical Bomber's Swarm missiles. Facing up |
+| `bullets/enemy`, `enemy_diamond`, `enemy_fire` | Enemy shots, facing up |
+| `fx/impact`, `fx/explosion`, `fx/ring` | Hits, kills and shockwaves. The ring is grey so the game can tint it |
+| `fx/dash`, `fx/charge` | Glow around the ship during Phase Dash, Overdrive and Solar Lance |
 | `pickups/scrap`, `pickups/repair` | |
 | `backgrounds/sector_1` to `sector_5` | Tiles vertically |
 | `upgrades/<id>` | Ids are in `scripts/data/upgrade_data.gd` |
@@ -16,5 +20,7 @@ Save a file under the name below and the game uses it in place of the placeholde
 For an animation, save the frames side by side in one image with no gaps and add `_strip<count>` to the name, such as `enemies/gunner_strip5.png`. This works for ships, enemies and bosses. Delete the `_strip` file if you go back to a single image.
 
 For large, detailed images, select the file in Godot, turn on Mipmaps > Generate in the Import tab, and click Reimport. It keeps them smooth when they are drawn small.
+
+Shot sizes are set by `ART_SCALE` in `scripts/game/bullets.gd`.
 
 Images are scaled to the size of the thing they replace. To make one bigger, change `size` in `ship_data.gd` or `radius` in `enemy_data.gd` or `sector_data.gd` (`radius` also changes how easy an enemy is to hit).
