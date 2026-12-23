@@ -211,7 +211,7 @@ func _burn(delta: float) -> void:
 	_beam -= delta
 	for enemy in world.enemies:
 		if not enemy.dead and enemy.position.y < position.y \
-				and absf(enemy.position.x - position.x) < enemy.radius + 20.0:
+				and absf(enemy.position.x - position.x) < enemy.half_width() + 20.0:
 			enemy.take_damage(420.0 * _special_damage() * delta)
 	world.shake(2.0)
 

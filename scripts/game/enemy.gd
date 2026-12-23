@@ -55,8 +55,8 @@ func setup(owner_world: World, id: String, pos: Vector2, is_elite: bool, slot_y:
 	_fire_timer = _fire_gap * randf_range(0.4, 1.0)
 	_slot = Vector2(pos.x, slot_y)
 	_art_id = "enemies/" + id
-	if Art.strip(_art_id).texture == null and data.has("art"):
-		_art_id = data.art
+	if data.has("art"):
+		_art_id = "enemies/" + String(data.art.pick_random())
 
 
 func step(delta: float) -> void:
@@ -93,6 +93,19 @@ func step(delta: float) -> void:
 		if not self is Boss:
 			take_damage(60.0)
 	queue_redraw()
+
+
+## Distance from a point to the edge of the hull, negative when inside.
+func gap_to(point: Vector2) -> float:
+	return position.distance_to(point) - radius
+
+
+func half_width() -> float:
+	return radius
+
+
+func art_size() -> float:
+	return radius
 
 
 func contact_damage() -> float:
@@ -204,7 +217,9 @@ func _draw() -> void:
 		draw_line(Vector2.ZERO, _aim.rotated(-rotation) * 900.0, Color(1, 0.4, 0.8, 0.12 + heat * 0.4), 1.0 + heat * 2.0)
 	if elite:
 		draw_arc(Vector2.ZERO, radius * 1.4, 0, TAU, 32, Color("ffd54a"), 2.0, true)
-	Art.unit(self, _art_id, shape, color, radius, Vector2.ZERO, _flash * (0.25 if self is Boss else 0.7))
+	if _ai == "orbit":
+		draw_arc(Vector2.ZERO, radius * 1.5, 0, TAU, 32, Color(0.5, 0.88, 1.0, 0.65 + sin(_age * 8.0) * 0.3), 3.0, true)
+	Art.unit(self, _art_id, shape, color, art_size(), Vector2.ZERO, _flash * (0.25 if self is Boss else 0.7))
 	if hp < max_hp and not self is Boss and max_hp > 100.0:
 		draw_set_transform(Vector2.ZERO, -rotation)
 		draw_rect(Rect2(-radius, -radius - 12, radius * 2, 3), Color(1, 1, 1, 0.2))

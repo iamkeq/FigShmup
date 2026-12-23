@@ -98,8 +98,7 @@ func _step_friendly(delta: float) -> void:
 			if enemy.dead or enemy.position.y < -enemy.radius:
 				continue
 			var closest := Geometry2D.get_closest_point_to_segment(enemy.position, from, shot.pos)
-			var reach := enemy.radius + shot.radius
-			if closest.distance_squared_to(enemy.position) > reach * reach:
+			if enemy.gap_to(closest) > shot.radius:
 				continue
 			if shot.hit_ids.has(enemy.get_instance_id()):
 				continue

@@ -8,6 +8,7 @@ const REST_TIME := 0.9
 const BEAM_WARNING := 1.0
 const BEAM_TIME := 0.8
 const BEAM_HALF := 26.0
+const MEGA_STRETCH := 1.85  # The mega boss is this much wider than it is tall.
 
 var title := ""
 var mega := false
@@ -41,13 +42,26 @@ func setup_boss(owner_world: World, data: Dictionary) -> void:
 	_phases = data.phases
 	_guarded = data.get("guarded", [])
 	_art_id = "bosses/" + type
-	if Art.strip(_art_id).texture == null and data.has("art"):
-		_art_id = data.art
 	_heat = 1.0 + world.run.sector * 0.12
 
 
 func phase_count() -> int:
 	return _phases.size()
+
+
+func gap_to(point: Vector2) -> float:
+	var offset := point - position
+	if mega:
+		offset.x /= MEGA_STRETCH
+	return offset.length() - radius
+
+
+func half_width() -> float:
+	return radius * MEGA_STRETCH if mega else radius
+
+
+func art_size() -> float:
+	return radius * 1.4 if mega else radius * 1.12
 
 
 func shielded() -> bool:
@@ -96,8 +110,8 @@ func step(delta: float) -> void:
 			world.fx.ring(position, color, 300.0)
 			world.shake(6.0)
 	_step_beams(delta)
-	var sway := 95.0 if mega else 170.0
-	var goal := Vector2(World.SIZE.x / 2.0 + sin(_age * 0.6) * sway, (165.0 if mega else 135.0) + sin(_age * 1.1) * 18.0)
+	var sway := 60.0 if mega else 170.0
+	var goal := Vector2(World.SIZE.x / 2.0 + sin(_age * 0.6) * sway, (190.0 if mega else 135.0) + sin(_age * 1.1) * 18.0)
 	position = position.move_toward(goal, 130.0 * delta)
 	if position.y > 90.0 and not world.player.dead:
 		_pattern_clock += delta
@@ -115,7 +129,7 @@ func step(delta: float) -> void:
 				_resting = true
 				_pattern_clock = 0.0
 				_pattern_index += 1
-	if not world.player.dead and position.distance_to(world.player.position) < radius * 0.8 + world.player.hitbox():
+	if not world.player.dead and gap_to(world.player.position) < world.player.hitbox() - radius * 0.2:
 		world.player.hit(contact_damage())
 	queue_redraw()
 
@@ -147,8 +161,10 @@ func _draw() -> void:
 			draw_rect(Rect2(x - width * 0.45, top, width * 0.9, World.SIZE.y), Color(1.0, 0.92, 0.96))
 	super()
 	if shielded():
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(half_width() / radius, 1.0))
 		draw_circle(Vector2.ZERO, radius * 1.25, Color(0.4, 0.8, 1.0, 0.12))
 		draw_arc(Vector2.ZERO, radius * 1.25, 0, TAU, 64, Color(0.5, 0.88, 1.0, 0.7 + sin(_age * 6.0) * 0.2), 3.0, true)
+		draw_set_transform(Vector2.ZERO)
 		for pylon in _pylons:
 			if is_instance_valid(pylon):
 				draw_line(Vector2.ZERO, pylon.position - position, Color(0.5, 0.88, 1.0, 0.25), 2.0)
@@ -195,7 +211,13 @@ func _attack_now(pattern: String) -> float:
 			return 0.085
 		"lance":
 			for i in 5:
-				fire(to_player(), 380.0 + i * 38.0, 7.0, Color("ffd0f5"), "enemy_diamond")
+				if mega:  # Out of its two big cannons.
+					for side: float in [-1.0, 1.0]:
+						var muzzle := position + Vector2(side * 0.7, 1.0) * radius
+						world.bullets.add_hostile(muzzle, (world.player.position - muzzle).normalized() * (330.0 + i * 38.0), 7.0,
+							world.run.sector_info().shot_damage, Color("ffd0f5"), "enemy_diamond")
+				else:
+					fire(to_player(), 380.0 + i * 38.0, 7.0, Color("ffd0f5"), "enemy_diamond")
 			return 0.62
 		"vortex":
 			_turn += 0.17

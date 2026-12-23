@@ -163,7 +163,7 @@ func shot_hit(enemy: Enemy, damage: float) -> void:
 
 func damage_area(center: Vector2, radius: float, damage: float) -> void:
 	for enemy in enemies:
-		if not enemy.dead and center.distance_to(enemy.position) < radius + enemy.radius:
+		if not enemy.dead and enemy.gap_to(center) < radius:
 			enemy.take_damage(damage)
 
 

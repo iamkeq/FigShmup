@@ -5,8 +5,9 @@ Save a file under the name below and the game uses it in place of the placeholde
 | File (inside `assets/`) | Notes |
 | --- | --- |
 | `ships/interceptor`, `assault`, `stealth`, `bomber`, `needle`, `drone` | Facing up |
-| `enemies/drone`, `dart`, `swarmer`, `weaver`, `gunner`, `kamikaze`, `mine`, `shield`, `turret`, `bomber`, `asteroid`, `pylon` | Facing down |
-| `bosses/warden`, `gunner_prime`, `scrapjaw`, `broodcarrier`, `tempest`, `bastion`, `longshot`, `dreadnought` | Facing down. Some borrow enemy art until they have their own |
+| `enemies/drone`, `dart`, `swarmer`, `weaver`, `gunner`, `kamikaze`, `mine`, `shield`, `turret`, `bomber`, `pylon` | Facing down |
+| `enemies/asteroid`, `asteroid_2`, `asteroid_3` | Picked at random |
+| `bosses/warden`, `gunner_prime`, `scrapjaw`, `broodcarrier`, `tempest`, `bastion`, `longshot`, `dreadnought` | Facing down |
 | `bosses/singularity` | The mega boss, facing down |
 | `map/patrol`, `asteroids`, `elite`, `supply`, `mega` | Map icons |
 | `bullets/interceptor`, `assault`, `stealth`, `bomber`, `needle` | Main shot of each craft, facing up |

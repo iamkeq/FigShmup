@@ -3,7 +3,7 @@ extends Node2D
 ## Scrolling space. Uses assets/backgrounds/sector_<1-5> when present
 ## (a vertically tiling image), otherwise a gradient with three star layers.
 
-## Darkens background art so that shots stay easy to read on top of it.
+## Used when a sector has no "shade" of its own.
 const SHADE := Color(0.52, 0.52, 0.58)
 
 var _stars: Array[Vector3] = []  # x, y, depth
@@ -39,9 +39,10 @@ func _draw() -> void:
 	var tex := Art.texture("backgrounds/sector_%d" % (_sector + 1))
 	if tex != null:
 		var height: float = World.SIZE.x * tex.get_height() / tex.get_width()
+		var shade: Color = SectorData.ALL[_sector].get("shade", SHADE)
 		var y := fmod(_scroll, height) - height
 		while y < World.SIZE.y:
-			draw_texture_rect(tex, Rect2(0, y, World.SIZE.x, height), false, SHADE)
+			draw_texture_rect(tex, Rect2(0, y, World.SIZE.x, height), false, shade)
 			y += height
 		return
 	var top := _tint.darkened(0.45)

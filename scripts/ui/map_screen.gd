@@ -170,9 +170,7 @@ func _draw_node(node: StarMap.MapNode) -> void:
 	draw_colored_polygon(points, Color(Color("0a1120").lerp(tint, 0.42 if open else 0.16), 1.0))
 	points.append(points[0])
 	draw_polyline(points, Color(UiKit.GOLD if visited else tint, fade), 3.0 if open or visited else 1.5, true)
-	var art := "map/" + node.type
-	Art.unit(self, art if Art.texture(art) != null else String(info.art), EnemyData.ALL.asteroid.shape if node.type == "asteroids" else Art.ngon(4),
-		Color(tint, fade * (0.45 if visited else 1.0)), half * 0.6, at)
+	Art.unit(self, "map/" + node.type, Art.ngon(4), Color(tint, fade * (0.45 if visited else 1.0)), half * 0.66, at)
 	if visited:
 		draw_polyline(PackedVector2Array([at + Vector2(-8, 0), at + Vector2(-2, 7), at + Vector2(9, -7)]), UiKit.GOLD, 3.5, true)
 
@@ -191,10 +189,7 @@ func _draw_details() -> void:
 	draw_multiline_string(font, Vector2(x + 16, 100), info.desc, HORIZONTAL_ALIGNMENT_LEFT, 276, 15, 3, Color("bcd2e0"))
 	UiKit.text(self, "GUARDED BY", Vector2(x + 16, 172), 12, UiKit.DANGER, -1, HORIZONTAL_ALIGNMENT_LEFT, true)
 	UiKit.soft_glow(self, Vector2(x + 154, 248), 92, boss.color)
-	var art := "bosses/" + String(boss.id)
-	if Art.strip(art).texture == null:
-		art = boss.get("art", art)
-	Art.unit(self, art, boss.shape, boss.color, 56.0, Vector2(x + 154, 248))
+	Art.unit(self, "bosses/" + String(boss.id), boss.shape, boss.color, 56.0, Vector2(x + 154, 248))
 	UiKit.text(self, boss.name, Vector2(x + 16, 338), 17, Color.WHITE, 276, HORIZONTAL_ALIGNMENT_CENTER, true)
 	draw_line(Vector2(x + 16, 356), Vector2(x + 292, 356), Color(tint, 0.35), 1.0)
 	UiKit.text(self, "REWARD", Vector2(x + 16, 380), 12, UiKit.GOLD, -1, HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -210,9 +205,7 @@ func _draw_legend() -> void:
 	var y := 522.0
 	for type: String in SectorData.NODES:
 		var info: Dictionary = SectorData.NODES[type]
-		var art := "map/" + type
-		Art.unit(self, art if Art.texture(art) != null else String(info.art),
-			EnemyData.ALL.asteroid.shape if type == "asteroids" else Art.ngon(4), info.color, 11.0, Vector2(988, y))
+		Art.unit(self, "map/" + type, Art.ngon(4), info.color, 12.0, Vector2(988, y))
 		UiKit.text(self, info.name, Vector2(1012, y + 5), 14, info.color)
 		y += 32.0
 	UiKit.text(self, "Every node ends in a boss.", Vector2(972, 690), 13, UiKit.DIM)

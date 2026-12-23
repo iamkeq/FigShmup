@@ -2,7 +2,8 @@ class_name EnemyData
 ## Enemy types. "ai" picks a behaviour in enemy.gd, "cost" is how much of a
 ## stage's budget one uses, and "sector" is the first sector it appears in.
 ## "pack" spawns several for the price of one, and "burst" is how many shots it
-## throws out when destroyed. "shape" is only drawn when there is no art.
+## throws out when destroyed. "art" lists looks to pick from. "shape" is only
+## drawn when there is no art.
 
 static var ARROW := PackedVector2Array([Vector2(0, 1), Vector2(0.8, -0.6), Vector2(0, -0.25), Vector2(-0.8, -0.6)])
 
@@ -38,9 +39,9 @@ static var ALL := {
 		"cost": 11, "sector": 4, "fire": 3.0, "attack": "bombs", "color": Color("ff6a4d"),
 		"shape": ARROW},
 	"pylon": {"name": "Shield Pylon", "ai": "orbit", "hp": 170.0, "radius": 24.0, "speed": 0.0, "score": 200,
-		"cost": 99, "sector": 99, "fire": 1.7, "art": "enemies/shield", "color": Color("6fc8ff"),
+		"cost": 99, "sector": 99, "fire": 1.7, "color": Color("ffb04d"),
 		"shape": Art.ngon(6)},
 	"asteroid": {"name": "Asteroid", "ai": "drift", "hp": 60.0, "radius": 26.0, "speed": 95.0, "score": 30,
-		"cost": 2, "sector": 99, "fire": 0.0, "color": Color("a89a8c"),
+		"cost": 2, "sector": 99, "fire": 0.0, "art": ["asteroid", "asteroid_2", "asteroid_3"], "color": Color("a89a8c"),
 		"shape": PackedVector2Array([Vector2(0.1, -1), Vector2(0.8, -0.6), Vector2(1, 0.15), Vector2(0.5, 0.9), Vector2(-0.3, 0.85), Vector2(-0.95, 0.4), Vector2(-0.8, -0.5)])},
 }

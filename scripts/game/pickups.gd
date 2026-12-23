@@ -66,11 +66,12 @@ func _collect(item: Item) -> void:
 
 
 func _draw() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	for item in items:
 		if item.repair:
 			Art.unit(self, "pickups/repair", PackedVector2Array([Vector2(-1, -1), Vector2(1, -1),
-				Vector2(1, 1), Vector2(-1, 1)]), Color("6dffb0"), 10.0, item.pos)
+				Vector2(1, 1), Vector2(-1, 1)]), Color("6dffb0"), 15.0, item.pos)
 		elif Art.texture("pickups/scrap") != null:
-			Art.unit(self, "pickups/scrap", PackedVector2Array(), Color.WHITE, 7.0, item.pos)
+			Art.unit(self, "pickups/scrap", PackedVector2Array(), Color.WHITE, 10.0, item.pos)
 		else:
 			Art.dot(self, item.pos, 6.0, Color("7fe9ff"))
