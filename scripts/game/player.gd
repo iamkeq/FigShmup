@@ -27,6 +27,10 @@ var _flash := 0.0
 var _age := 0.0
 
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
 func begin(state: RunState) -> void:
 	run = state
 	color = run.ship.color
@@ -168,7 +172,7 @@ func _shoot(from: Vector2, angle: float, damage: float) -> void:
 
 
 func _drone_offset(index: int, count: int) -> Vector2:
-	return Vector2.from_angle(_age * 1.8 + TAU * index / count) * Vector2(48, 30)
+	return Vector2.from_angle(_age * 1.8 + TAU * index / count) * Vector2(56, 34)
 
 
 func _special_damage() -> float:
@@ -221,7 +225,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-9 * pulse, -position.y, 18 * pulse, position.y - 20), Color.WHITE)
 	var size: float = run.stats.size
 	var flame := size * randf_range(0.5, 0.9)
-	Art.dot(self, Vector2(0, size * 0.95), flame * 0.6, Color("ff9d4a") if _overdrive <= 0.0 else Color("ff4fd8"))
+	Art.dot(self, Vector2(0, size * 1.05), flame * 0.6, Color("ff9d4a") if _overdrive <= 0.0 else Color("ff4fd8"))
 	if shield > 1.0:
 		var strength := shield / maxf(1.0, float(run.stats.shield))
 		draw_arc(Vector2.ZERO, size * 1.35, 0, TAU, 40, Color(0.5, 0.85, 1.0, 0.15 + strength * 0.35), 2.0, true)
@@ -230,7 +234,7 @@ func _draw() -> void:
 		Color(color, 0.45) if blink else color, size, Vector2.ZERO, _flash)
 	var drones: int = run.stats.drones
 	for i in drones:
-		Art.unit(self, "ships/drone", Art.ngon(4), Color("ffe45c"), 7.0, _drone_offset(i, drones))
+		Art.unit(self, "ships/drone", Art.ngon(4), Color("ffe45c"), 10.0, _drone_offset(i, drones))
 	# The part that can actually be hit.
 	draw_circle(Vector2.ZERO, hitbox() + 1.5, Color(0, 0, 0, 0.8))
 	draw_circle(Vector2.ZERO, hitbox(), Color.WHITE if _focus else Color(color.lightened(0.6), 0.85))

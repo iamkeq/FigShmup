@@ -46,7 +46,7 @@ func show_title() -> void:
 	var line := "Five sectors. One ship. No second chances."
 	if best > 0:
 		line += "\nBest score %d, reached sector %d" % [best, Save.read("best_sector", 1)]
-	line += "\nShip art by Disruptor Art"
+	line += "\nEnemy fighters by Disruptor Art"
 	var buttons: Array[Array] = [["play", "Launch"]]
 	if not OS.has_feature("web"):
 		buttons.append(["quit", "Quit"])

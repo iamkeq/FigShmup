@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c68c41snc02bd"
-path="res://.godot/imported/warden_strip5.png-03d39ee402fc314d102ced7e4cf1fd7a.ctex"
+uid="uid://dhye01m7uag1d"
+path="res://.godot/imported/stealth.png-8e22301c728eb3ce62f1dc0dffff7f08.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bosses/warden_strip5.png"
-dest_files=["res://.godot/imported/warden_strip5.png-03d39ee402fc314d102ced7e4cf1fd7a.ctex"]
+source_file="res://assets/ships/stealth.png"
+dest_files=["res://.godot/imported/stealth.png-8e22301c728eb3ce62f1dc0dffff7f08.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

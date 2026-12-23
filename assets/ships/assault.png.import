@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsgn75v0yohu6"
-path="res://.godot/imported/bulwark_strip4.png-016aef3bc318e0237c016cc96f0c46f9.ctex"
+uid="uid://cvxisn8eovqio"
+path="res://.godot/imported/assault.png-8fed654975f620f8884d2f393a85d771.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ships/bulwark_strip4.png"
-dest_files=["res://.godot/imported/bulwark_strip4.png-016aef3bc318e0237c016cc96f0c46f9.ctex"]
+source_file="res://assets/ships/assault.png"
+dest_files=["res://.godot/imported/assault.png-8fed654975f620f8884d2f393a85d771.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

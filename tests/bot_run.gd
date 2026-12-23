@@ -1,6 +1,6 @@
 extends Node
 ## Plays whole runs with a simple dodging bot, much faster than real time.
-##   godot --headless --path . res://tests/bot_run.tscn -- ship=vanguard runs=2 god=1 react=12
+##   godot --headless --path . res://tests/bot_run.tscn -- ship=interceptor runs=2 god=1 react=12
 ## react is how many frames pass between the bot's decisions; 12 is roughly human.
 ## god=1 stops the bot from dying, which checks that every stage can be finished.
 
@@ -16,7 +16,7 @@ var choice := {}
 
 func _ready() -> void:
 	Save.enabled = false
-	var args := {"ship": "vanguard", "runs": "1", "god": "0", "react": "12"}
+	var args := {"ship": "interceptor", "runs": "1", "god": "0", "react": "12"}
 	for arg in OS.get_cmdline_user_args():
 		var pair := arg.split("=")
 		if pair.size() == 2:

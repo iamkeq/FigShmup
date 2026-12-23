@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0gf203kc4i7v"
-path="res://.godot/imported/hive_strip4.png-cc4ba6e92f9f27a4e816f959d23dd832.ctex"
+uid="uid://7btj6h8fmvta"
+path="res://.godot/imported/dreadnought.png-9a8d746ae9de0674b2c4fa0da00b341c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ships/hive_strip4.png"
-dest_files=["res://.godot/imported/hive_strip4.png-cc4ba6e92f9f27a4e816f959d23dd832.ctex"]
+source_file="res://assets/bosses/dreadnought.png"
+dest_files=["res://.godot/imported/dreadnought.png-9a8d746ae9de0674b2c4fa0da00b341c.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

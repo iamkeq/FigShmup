@@ -23,7 +23,7 @@ static func texture(id: String) -> Texture2D:
 
 
 ## Art for a ship or enemy: a single image, or an animation saved as one row of
-## frames named <id>_strip<count>, for example vanguard_strip5.png.
+## frames named <id>_strip<count>, for example gunner_strip5.png.
 static func strip(id: String) -> Dictionary:
 	if not _strips.has(id):
 		var found := {"texture": texture(id), "frames": 1}

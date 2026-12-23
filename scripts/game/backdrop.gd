@@ -4,7 +4,7 @@ extends Node2D
 ## (a vertically tiling image), otherwise a gradient with three star layers.
 
 ## Darkens background art so that shots stay easy to read on top of it.
-const SHADE := Color(0.72, 0.72, 0.76)
+const SHADE := Color(0.52, 0.52, 0.58)
 
 var _stars: Array[Vector3] = []  # x, y, depth
 var _tint := Color("1c3f66")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgfg7exfsv57k"
-path="res://.godot/imported/dreadnought_strip4.png-3a1acbb5f2de958f477fa263fdc927f4.ctex"
+uid="uid://cl3yrxp7x3set"
+path="res://.godot/imported/drone.png-9de6859bdc9978c54142a0719467dc60.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bosses/dreadnought_strip4.png"
-dest_files=["res://.godot/imported/dreadnought_strip4.png-3a1acbb5f2de958f477fa263fdc927f4.ctex"]
+source_file="res://assets/ships/drone.png"
+dest_files=["res://.godot/imported/drone.png-9de6859bdc9978c54142a0719467dc60.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

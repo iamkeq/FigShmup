@@ -15,10 +15,11 @@ class Icon:
 	var art_id := ""
 	var shape: PackedVector2Array
 	var color := Color.WHITE
-	var half := 30.0
+	var half := 36.0
 	var letters := ""
 
 	func _draw() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		Art.unit(self, art_id, shape, color, half, size / 2.0, 0.0, letters == "")
 		if letters != "" and Art.texture(art_id) == null:
 			draw_string(ThemeDB.fallback_font, Vector2(0, size.y / 2.0 + 7), letters,

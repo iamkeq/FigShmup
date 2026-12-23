@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://br0n3oi21mchj"
-path="res://.godot/imported/singularity_strip4.png-31b06e7f02c287944a00bbf6c7896819.ctex"
+uid="uid://bxhntlwnjw7ct"
+path="res://.godot/imported/interceptor.png-09cac29bd1bcaf15f1f527519663e8ef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bosses/singularity_strip4.png"
-dest_files=["res://.godot/imported/singularity_strip4.png-31b06e7f02c287944a00bbf6c7896819.ctex"]
+source_file="res://assets/ships/interceptor.png"
+dest_files=["res://.godot/imported/interceptor.png-09cac29bd1bcaf15f1f527519663e8ef.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

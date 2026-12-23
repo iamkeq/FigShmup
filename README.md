@@ -20,11 +20,11 @@ Only the small bright dot on your ship can be hit. The shield recharges after 2.
 
 | Craft | Style | Special |
 | --- | --- | --- |
-| Vanguard | Balanced twin cannons | Overdrive: double fire rate |
-| Wraith | Very fast, fragile, frequent criticals | Phase Dash: dash through anything |
-| Bulwark | Slow, tough, short-range flak | Aegis Pulse: wipes nearby shots |
-| Lancer | Piercing rail shots | Solar Lance: full-height beam |
-| Hive | Homing drones | Swarm: 14 homing missiles |
+| Light Interceptor | Balanced twin cannons | Overdrive: double fire rate |
+| Stealth Striker | Very fast, fragile, frequent criticals | Phase Dash: dash through anything |
+| Heavy Assault | Slow, tough, short-range flak | Aegis Pulse: wipes nearby shots |
+| Plasma Needle | Piercing rail shots | Solar Lance: full-height beam |
+| Tactical Bomber | Homing drones | Swarm: 14 homing missiles |
 
 ## Where to change things
 
@@ -41,5 +41,5 @@ Only the small bright dot on your ship can be hit. The shield recharges after 2.
 A bot plays full runs without opening a window:
 
 ```
-godot --headless --path . res://tests/bot_run.tscn -- ship=vanguard runs=3 react=12
+godot --headless --path . res://tests/bot_run.tscn -- ship=interceptor runs=3 react=12
 ```

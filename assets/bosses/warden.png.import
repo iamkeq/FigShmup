@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bt0bs2soaiffd"
-path="res://.godot/imported/scrapjaw_strip4.png-5bc065f5e46e533df8b8445123aa38d7.ctex"
+uid="uid://bu5wh8b4k2vjs"
+path="res://.godot/imported/warden.png-dc9ac9f5fa58261844c7919b4bf7ab51.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bosses/scrapjaw_strip4.png"
-dest_files=["res://.godot/imported/scrapjaw_strip4.png-5bc065f5e46e533df8b8445123aa38d7.ctex"]
+source_file="res://assets/bosses/warden.png"
+dest_files=["res://.godot/imported/warden.png-dc9ac9f5fa58261844c7919b4bf7ab51.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -19,6 +19,7 @@ var _heat := 1.0
 
 func setup_boss(owner_world: World, data: Dictionary) -> void:
 	world = owner_world
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	type = data.id
 	title = data.name
 	color = data.color

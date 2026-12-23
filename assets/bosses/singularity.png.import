@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2fgjrtaubdd5"
-path="res://.godot/imported/drone_strip7.png-09efb6250ff43b0834ec14e4c20e7093.ctex"
+uid="uid://bflx1r1cmnv40"
+path="res://.godot/imported/singularity.png-4b451e85f33628ae2af0611cdcb9e2d8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ships/drone_strip7.png"
-dest_files=["res://.godot/imported/drone_strip7.png-09efb6250ff43b0834ec14e4c20e7093.ctex"]
+source_file="res://assets/bosses/singularity.png"
+dest_files=["res://.godot/imported/singularity.png-4b451e85f33628ae2af0611cdcb9e2d8.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
