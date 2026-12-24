@@ -13,6 +13,7 @@ const COLUMN := 112.0
 const BOTTOM := 648.0
 const ROW := 54.0
 const LOCK_TIME := 0.45
+const PROMPT := Rect2(974, 419, 272, 30)
 
 var run: RunState
 
@@ -51,6 +52,12 @@ func _init(state: RunState) -> void:
 			if node in _open:
 				_spots.append(spot)
 				spot.focus_entered.connect(func() -> void: _shown = node)
+	var go := Spot.new()
+	go.position = PROMPT.position
+	go.size = PROMPT.size
+	go.focus_mode = Control.FOCUS_NONE
+	go.pressed.connect(_launch_shown)
+	add_child(go)
 	_spots.sort_custom(func(a: Spot, b: Spot) -> bool: return a.position.x < b.position.x)
 	_shown = _spots[0].node
 
@@ -86,6 +93,13 @@ func _pick(spot: Spot) -> void:
 		return
 	Sfx.play("select")
 	picked.emit(spot.node)
+
+
+## The launch button under the details flies to the node they describe.
+func _launch_shown() -> void:
+	for spot in _spots:
+		if spot.node == _shown:
+			_pick(spot)
 
 
 func _at(node: StarMap.MapNode) -> Vector2:
@@ -199,8 +213,7 @@ func _draw_details() -> void:
 	DeckKit.text(self, "REWARD", Vector2(x + 24, 363), 14, DeckKit.GOLD)
 	UiKit.paragraph(self, info.reward, Vector2(x + 24, 382), 15, Color("e8dfae"), 262, 2)
 	if node in _open:
-		var prompt := Rect2(x + 18, 419, 272, 30)
-		DeckKit.button(self, prompt, 0.75 + 0.25 * sin(_time * 4.0))
+		DeckKit.button(self, PROMPT, 0.75 + 0.25 * sin(_time * 4.0))
 		DeckKit.text(self, "Enter or click to launch", Vector2(x + 18, 438), 14, Color("2a1d00"), 700, 272,
 			HORIZONTAL_ALIGNMENT_CENTER)
 

@@ -146,7 +146,7 @@ func _draw_special(run: RunState) -> void:
 
 func _draw_controls() -> void:
 	DeckKit.plate(self, Rect2(LEFT, 554, WIDE, 152))
-	var help := [["Move", ["W A S D"]], ["Fire", ["Z", "Space"]], ["Special", ["X", "E"]], ["Focus", ["Shift"]], ["Pause", ["Esc"]]]
+	var help := [["Move", ["W A S D"]], ["Fire", ["Left click", "Z", "Space"]], ["Special", ["X", "E"]], ["Focus", ["Shift"]], ["Pause", ["Esc"]]]
 	for i in help.size():
 		var y := 576.5 + i * 26.5
 		DeckKit.text(self, help[i][0], Vector2(LEFT + 24, y + 5), 14, DeckKit.LABEL, 500)

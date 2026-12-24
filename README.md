@@ -6,10 +6,10 @@ A roguelike vertical shoot-em-up made with Godot 4.7. Pick a craft (five to star
 
 Open the folder in Godot 4.7 and press F5.
 
-| Action | Keyboard | Gamepad |
+| Action | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
 | Move | WASD / arrows | Left stick / D-pad |
-| Fire | Space / Z | A |
+| Fire | Space / Z / left mouse button | A |
 | Special | E / X | X |
 | Focus (slow, precise) | Shift | LB |
 | Pause | Esc / P | Start |

@@ -31,10 +31,18 @@ var _dash_direction := Vector2.UP
 var _focus := false
 var _flash := 0.0
 var _age := 0.0
+var _mouse_armed := false  # Off until the button is let go in play, so a menu click never shoots.
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+func _process(_delta: float) -> void:
+	if not world.running:
+		_mouse_armed = false
+	elif not Input.is_action_pressed("fire_mouse"):
+		_mouse_armed = true
 
 
 func begin(state: RunState) -> void:
@@ -134,7 +142,7 @@ func _read_input() -> Dictionary:
 		return control.call()
 	return {
 		"move": Input.get_vector("move_left", "move_right", "move_up", "move_down"),
-		"fire": Input.is_action_pressed("fire"),
+		"fire": Input.is_action_pressed("fire") or (_mouse_armed and Input.is_action_pressed("fire_mouse")),
 		"focus": Input.is_action_pressed("focus"),
 		"special": Input.is_action_just_pressed("special"),
 	}
